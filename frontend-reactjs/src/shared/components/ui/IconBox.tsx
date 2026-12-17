@@ -10,10 +10,10 @@ interface IconBoxProps {
 export const IconBox = ({ icon: Icon, palette, className = "" }: IconBoxProps) => {
   return (
     <div
-      className={`bg-base-primary border-line-strong inline-flex items-center justify-center rounded-xl border p-1.5 ${className}`}
+      className={`bg-base-secondary border-line-strong hidden shrink-0 items-center justify-center rounded-xl border p-1 lg:inline-flex ${className}`}
     >
       <div
-        className="border-line-strong flex items-center justify-center rounded-lg border p-3"
+        className="flex items-center justify-center rounded-xl p-2.5"
         style={{
           backgroundColor: palette?.bg,
           color: palette?.icon,

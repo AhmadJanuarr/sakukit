@@ -22,46 +22,44 @@ export default function YoutubeDownloaderPage() {
 
   return (
     <ToolPageLayout>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-6">
-        <SearchForm
-          onSubmit={handleSubmit(actions.onSubmit)}
-          errors={errors}
-          isSubmitting={isSubmitting}
-          register={register}
-          isDownloading={states.isDownloading}
-          placeholder="Masukan link youtube disini (youtube.com/...)"
-        />
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-6 pb-4">
-          {isSubmitting ? (
-            <UploadSkeleton />
-          ) : (
-            <MediaPreviewCard active={states.activePreviewCard}>
-              <MediaPreviewThumbnail src={states.info?.thumbnail} alt={states.info?.title} />
-              <MediaPreviewContent>
-                <MediaPreviewInfo
-                  title={states.info?.title}
-                  author={states.info?.author}
-                  duration={states.info?.duration}
-                />
-                <DownloadTypeSwitcher
-                  selectedDownloadOption={states.selectedDownloadOption}
-                  setSelectedDownloadOption={actions.setSelectedDownloadOption}
-                  isSubmitting={isSubmitting}
-                  isDownloading={states.isDownloading}
-                />
-                <DownloadTable
-                  downloadingFormatId={states.downloadingFormatId}
-                  filteredFormats={states.filteredFormats}
-                  selectedDownloadOption={states.selectedDownloadOption}
-                  isSubmitting={isSubmitting}
-                  isDownloading={states.isDownloading}
-                  onDownloadClick={actions.onDownloadClick}
-                />
-              </MediaPreviewContent>
-            </MediaPreviewCard>
-          )}
-          <RecommendedTools currentPath="/tools/youtube" isVisible={true} />
-        </div>
+      <SearchForm
+        onSubmit={handleSubmit(actions.onSubmit)}
+        errors={errors}
+        isSubmitting={isSubmitting}
+        register={register}
+        isDownloading={states.isDownloading}
+        placeholder="Masukan link youtube disini (youtube.com/...)"
+      />
+      <div className="flex min-w-0 flex-1 flex-col justify-between">
+        {isSubmitting ? (
+          <UploadSkeleton />
+        ) : (
+          <MediaPreviewCard active={states.activePreviewCard}>
+            <MediaPreviewThumbnail src={states.info?.thumbnail} alt={states.info?.title} />
+            <MediaPreviewContent>
+              <MediaPreviewInfo
+                title={states.info?.title}
+                author={states.info?.author}
+                duration={states.info?.duration}
+              />
+              <DownloadTypeSwitcher
+                selectedDownloadOption={states.selectedDownloadOption}
+                setSelectedDownloadOption={actions.setSelectedDownloadOption}
+                isSubmitting={isSubmitting}
+                isDownloading={states.isDownloading}
+              />
+              <DownloadTable
+                downloadingFormatId={states.downloadingFormatId}
+                filteredFormats={states.filteredFormats}
+                selectedDownloadOption={states.selectedDownloadOption}
+                isSubmitting={isSubmitting}
+                isDownloading={states.isDownloading}
+                onDownloadClick={actions.onDownloadClick}
+              />
+            </MediaPreviewContent>
+          </MediaPreviewCard>
+        )}
+        <RecommendedTools currentPath="/tools/youtube" isVisible={true} />
       </div>
     </ToolPageLayout>
   );

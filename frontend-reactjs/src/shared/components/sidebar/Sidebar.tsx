@@ -25,6 +25,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
 
   return (
     <>
+      {/*mobile*/}
       <button
         type="button"
         aria-label="Tutup menu"
@@ -34,9 +35,11 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           isOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
+
+      {/*dekstop*/}
       <aside
         className={cn(
-          "border-line-strong bg-base-secondary fixed inset-y-0 left-0 z-50 flex h-full w-72 flex-col space-y-5 border-r shadow-xl transition-all duration-300 ease-in-out md:static md:z-auto md:w-auto md:translate-x-0 md:shadow-none",
+          "border-line-strong bg-base-primary fixed inset-y-0 left-0 z-50 flex h-full w-72 flex-col space-y-5 border-r shadow-xl transition-all duration-300 ease-in-out md:static md:z-auto md:w-auto md:translate-x-0 md:shadow-none",
           isOpen ? "translate-x-0" : "-translate-x-full",
           isCollapsed ? "md:w-16" : "md:w-60",
         )}

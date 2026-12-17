@@ -1,4 +1,4 @@
-import { useImageUploader } from "@/shared/hooks/useImageUploader";
+import { useImageTool } from "@/shared/hooks/useImageTool";
 import { useModalStore } from "@/shared/stores/useModalStore";
 import { getCroppedImg } from "@/shared/utils/crop-image";
 import { DownloadBlob } from "@/shared/utils/download-file";
@@ -12,7 +12,7 @@ export const useImageResizer = () => {
   const [isResizing, setIsResizing] = useState<boolean>(false);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const closeModal = useModalStore((state) => state.closeModal);
-  const { state, actions } = useImageUploader();
+  const { state, actions } = useImageTool();
 
   useEffect(() => {
     const file = state.files[0];

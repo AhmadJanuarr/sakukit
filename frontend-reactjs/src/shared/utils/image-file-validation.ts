@@ -1,4 +1,4 @@
-import { MAX_FILE_SIZE, MAX_FILES, SUPPORTED_FORMATS } from "@/constants/image-uploader";
+import { MAX_FILE_SIZE, MAX_FILES, IMAGE_SUPPORTED_FORMATS } from "@/constants/uploader";
 
 type RejectionReason = "unsupported-format" | "file-too-large" | "duplicate" | "max-files";
 
@@ -24,7 +24,7 @@ export const validateImageFiles = (
   for (const file of incomingFiles) {
     const identity = `${file.name}:${file.size}:${file.lastModified}`;
 
-    if (!SUPPORTED_FORMATS.includes(file.type)) {
+    if (!IMAGE_SUPPORTED_FORMATS.includes(file.type)) {
       rejectedFiles.push({ file, reason: "unsupported-format" });
     } else if (file.size > MAX_FILE_SIZE) {
       rejectedFiles.push({ file, reason: "file-too-large" });

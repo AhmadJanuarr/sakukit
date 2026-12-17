@@ -23,7 +23,7 @@ export const ImageQueue = ({
   onClearFiles,
 }: ImageQueueProps) => {
   return (
-    <section className="border-line-strong overflow-hidden rounded-lg border">
+    <section className="border-line-strong shadow-card overflow-hidden rounded-xl border">
       <QueueList
         file={files}
         selectedFormats={selectedFormats}
@@ -31,6 +31,7 @@ export const ImageQueue = ({
         handleImageRemove={onRemoveFile}
       />
       <ControlBar
+        files={files}
         isProcessing={isProcessing}
         onAddFiles={onAddFiles}
         onProcess={onProcess}

@@ -1,31 +1,32 @@
 import { buttonVariants } from "@/shared/components/ui/Button";
 import { cn } from "@/shared/utils/class-names";
+import { LuArrowLeft } from "react-icons/lu";
 import { Link } from "react-router-dom";
 
 export default function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-8 text-center">
-      <div className="max-w-2xl">
-        <h1 className="mb-8 text-6xl font-bold">404</h1>
-        <h2 className="mb-6 text-3xl font-semibold">Oops! Page Not Found</h2>
-        <div className="text-ink-primary/80 space-y-4 text-lg">
-          <p>
-            Kami minta maaf, tapi sepertinya Anda telah melangkah ke wilayah yang belum dijelajahi. Halaman yang Anda
-            cari tampaknya telah pergi berlibur tanpa meninggalkan alamat pengalihan.
-          </p>
-          <p>
-            Jangan khawatir - hal ini terjadi pada yang terbaik dari kami! Mungkin halaman ini sesdang bermain tembak
-            tembak, atau mungkin ia telah berbelok ke arah yang salah di server terakhir.
-          </p>
-          <p>
-            Sedang kami mengirimkan tim pencarian, mengapa tidak kembali ke halaman utama kami? Ada banyak konten
-            menarik yang menunggu Anda di sana!
-          </p>
+    <main className="bg-base-primary relative grid h-screen place-items-center overflow-hidden px-5 py-12 sm:px-8">
+      <div className="pointer-events-none absolute inset-5 sm:inset-8" aria-hidden="true" />
+      <section className="relative w-full max-w-4xl">
+        <div className="border-line-strong grid border-y py-8 sm:grid-cols-[minmax(10rem,0.65fr)_1fr] sm:py-12">
+          <div className="border-line-strong border-b pb-8 sm:border-r sm:border-b-0 sm:pr-10 sm:pb-0">
+            <p className="text-ink-danger font-mono text-xs tracking-[0.18em]">ERROR / 404</p>
+            <p className="text-ink-primary font-heading mt-5 text-7xl leading-none sm:text-8xl">404</p>
+          </div>
+          <div className="pt-8 sm:pt-0 sm:pl-10">
+            <h1 className="text-ink-primary font-heading text-3xl leading-[1.1] sm:text-4xl">
+              Halaman tidak ditemukan.
+            </h1>
+            <p className="text-ink-secondary mt-4 max-w-md text-sm leading-6 sm:text-base">
+              Periksa kembali alamatnya, atau kembali ke halaman utama.
+            </p>
+            <Link to="/" className={cn(buttonVariants({ variant: "default", size: "lg" }), "mt-8 w-full sm:w-auto")}>
+              <LuArrowLeft aria-hidden="true" />
+              Kembali ke beranda
+            </Link>
+          </div>
         </div>
-        <Link to="/" className={cn(buttonVariants({ variant: "default" }), "mt-8")}>
-          Kembali ke Beranda
-        </Link>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

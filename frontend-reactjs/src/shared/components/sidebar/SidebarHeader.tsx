@@ -1,5 +1,5 @@
 import { cn } from "@/shared/utils/class-names";
-import { PiSidebar } from "react-icons/pi";
+import { LuPanelLeftClose } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/Button";
 
@@ -24,22 +24,22 @@ export const SidebarHeader = ({ name, icon, isCollapsed, onToggle }: SidebarHead
           isCollapsed ? "max-w-0 opacity-0" : "max-w-50 flex-1 opacity-100",
         )}
       >
-        <Link to="/" className="flex items-center gap-3 rounded-lg transition-opacity hover:opacity-80">
+        <Link to="/" className="flex items-center gap-3 rounded-xl transition-opacity hover:opacity-80">
           <img src={icon} alt="logo-sakukit" className="size-8 shrink-0 rounded-md object-contain" />
           <div className="grid">
-            <span className="text-ink-primary truncate font-bold tracking-tight whitespace-nowrap">{name}</span>
+            <span className="text-ink-primary font-heading truncate text-lg font-bold whitespace-nowrap">{name}</span>
           </div>
         </Link>
       </div>
       <div>
-        <Button variant="ghost" type="button" onClick={onToggle} className="shrink-0 py-5">
-          <PiSidebar
+        <button onClick={onToggle} className="shrink-0 p-5">
+          <LuPanelLeftClose
             className={cn(
               "text-ink-secondary size-5 transition-transform duration-400 ease-in-out",
               isCollapsed ? "rotate-180" : "rotate-0",
             )}
           />
-        </Button>
+        </button>
       </div>
     </div>
   );

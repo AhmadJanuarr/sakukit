@@ -10,72 +10,91 @@ import (
 	"github.com/disintegration/imaging"
 )
 
-func ProcessImageConversion(inputPath string, targetFormat string) (string, error) {
+func ProcessImageConversion(sourcePath string, targetFormat string) (string, error) {
 
 	// input
-	img, _, err := utils.LoadImage(inputPath)
+	img, _, err := utils.LoadImage(sourcePath)
 	if err != nil {
 		return "", err
 	}
 
 	// process
-	filename := filepath.Base(inputPath)
-	ext := filepath.Ext(filename)
-	nameWithoutExt := strings.TrimSuffix(filename, ext)
+	originalFileName := filepath.Base(sourcePath)
+	ext := filepath.Ext(originalFileName)
+	nameWithoutExt := strings.TrimSuffix(originalFileName, ext)
 
 	// output
-	outputDir := "./temp/processed"
-	if _, err := os.Stat(outputDir); os.IsNotExist(err) {
-		os.MkdirAll(outputDir, 0755)
+	conversionDir := "./temp/processed"
+	if _, err := os.Stat(conversionDir); os.IsNotExist(err) {
+		os.MkdirAll(conversionDir, 0755)
 	}
 	newFilename := fmt.Sprintf("%s.%s", nameWithoutExt, strings.ToLower(targetFormat))
-	outputPath := filepath.Join(outputDir, newFilename)
+	conversionFilePath := filepath.Join(conversionDir, newFilename)
 
-	if err := utils.SaveImage(img, outputPath, targetFormat, 80); err != nil {
+	if err := utils.SaveImage(img, conversionFilePath, targetFormat, 80); err != nil {
 		return "", err
 	}
 
-	return outputPath, nil
+	return conversionFilePath, nil
 }
 
-func ProcessImageCompression(inputPath string, quality int) (string, error) {
+func ProcessImageCompression(sourcePath string, quality int) (string, error) {
 
-	img, format, err := utils.LoadImage(inputPath)
+	img, format, err := utils.LoadImage(sourcePath)
 	if err != nil {
 		return "", err
 	}
 
-	outputDir := "./temp/compressed"
-	os.MkdirAll(outputDir, 0755)
+	compressionDir := "./temp/compressed"
+	os.MkdirAll(compressionDir, 0755)
 
-	filename := filepath.Base(inputPath)
-	newFilename := fmt.Sprintf("%s_compressed.%s", strings.TrimSuffix(filename, filepath.Ext(filename)), format)
-	outputPath := filepath.Join(outputDir, newFilename)
+	originalFileName := filepath.Base(sourcePath)
+	newFilename := fmt.Sprintf("%s_compressed.%s", strings.TrimSuffix(originalFileName, filepath.Ext(originalFileName)), format)
+	compressionFilePath := filepath.Join(compressionDir, newFilename)
 
-	if err := utils.SaveImage(img, outputPath, format, quality); err != nil {
+	if err := utils.SaveImage(img, compressionFilePath, format, quality); err != nil {
 		return "", err
 	}
-	return outputPath, nil
+	originalFileInfo, err := os.Stat(sourcePath)
+	if err != nil {
+		os.Remove(compressionFilePath)
+		return "", fmt.Errorf("Gagal membaca ukuran file asilnya : %v", err)
+	}
+	compressedFileInfo, err := os.Stat(compressionFilePath)
+	if err != nil {
+		os.Remove(compressionDir)
+		return "", fmt.Errorf("Gagal membaca ukuran hasil kompresi : %v", err)
+	}
+
+	if compressedFileInfo.Size() >= originalFileInfo.Size() {
+		if err := os.Remove(compressionFilePath); err != nil {
+			return "", fmt.Errorf("Gagal menghapus hasil kompresi sementara : %v", err)
+		}
+
+		return sourcePath, nil
+	}
+
+	return compressionFilePath, nil
 }
 
-func ProcessImageResize(inputPath string, width int, height int) (string, error) {
+func ProcessImageResize(sourcePath string, width int, height int) (string, error) {
 
-	img, format, err := utils.LoadImage(inputPath)
+	img, format, err := utils.LoadImage(sourcePath)
 	if err != nil {
 		return "", err
 	}
 	resizedImg := imaging.Fill(img, width, height, imaging.Center, imaging.Lanczos)
 
-	outputDir := "./temp/resized"
-	os.MkdirAll(outputDir, 0755)
+	resizedDir := "./temp/resized"
+	os.MkdirAll(resizedDir, 0755)
 
-	filename := filepath.Base(inputPath)
-	nameWithoutExt := strings.TrimSuffix(filename, filepath.Ext(filename))
+	originalFileName := filepath.Base(sourcePath)
+	nameWithoutExt := strings.TrimSuffix(originalFileName, filepath.Ext(originalFileName))
 	newFilename := fmt.Sprintf("%s_resized_%dx%d.%s", nameWithoutExt, width, height, format)
-	outputPath := filepath.Join(outputDir, newFilename)
+	resizedPath := filepath.Join(resizedDir, newFilename)
 
-	if err := utils.SaveImage(resizedImg, outputPath, format, 90); err != nil {
+	if err := utils.SaveImage(resizedImg, resizedPath, format, 90); err != nil {
 		return "", err
 	}
-	return outputPath, nil
+	return resizedPath, nil
 }

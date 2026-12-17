@@ -23,7 +23,7 @@ export const QueueList = ({
 }: QueueListProps) => {
   return (
     <div>
-      <div className="bg-base-secondary hidden grid-cols-12 gap-4 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase md:grid">
+      <div className="bg-base-secondary border-line-strong hidden grid-cols-12 gap-4 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase md:grid">
         <div className="col-span-5">File</div>
         <div className="col-span-2">Format</div>
         <div className="col-span-2">Ukuran</div>

@@ -1,7 +1,6 @@
 import { IconType } from "react-icons";
-import { LuCircleHelp } from "react-icons/lu";
-import { PiSparkleLight } from "react-icons/pi";
-import { RxBookmark, RxCube, RxHome } from "react-icons/rx";
+import { LuBookmark, LuFlaskConical, LuHouse, LuPackage } from "react-icons/lu";
+import { SlQuestion } from "react-icons/sl";
 
 export interface NavLink {
   to: string;
@@ -15,35 +14,35 @@ export const SIDEBAR_ITEMS: NavLink[] = [
   {
     to: "/",
     label: "Beranda",
-    icon: RxHome,
+    icon: LuHouse,
     isAvailable: true,
     section: "main",
   },
   {
     to: "/tools",
     label: "Semua Alat",
-    icon: RxCube,
+    icon: LuPackage,
     isAvailable: true,
     section: "main",
   },
   {
     to: "/highlight",
     label: "Highlight",
-    icon: RxBookmark,
+    icon: LuBookmark,
     isAvailable: true,
     section: "main",
   },
   {
     to: "/changelog",
     label: "Yang Baru",
-    icon: PiSparkleLight,
+    icon: LuFlaskConical,
     isAvailable: true,
     section: "footer",
   },
   {
     to: "/help",
     label: "Bantuan & Masukan",
-    icon: LuCircleHelp,
+    icon: SlQuestion,
     isAvailable: true,
     section: "footer",
   },

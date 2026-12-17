@@ -11,7 +11,7 @@ export const DropzoneContainer = ({ children, dragHandler }: DropzoneContainerPr
   const { handleDragEnter, handleDragLeave, handleDragOver, handleDrop, isDragging } = useDragAndDrop(dragHandler);
   return (
     <div
-      className="bg-base-secondary border-line-strong z-10 flex justify-center rounded-xl border border-dashed"
+      className="bg-base-secondary border-line-strong hover:border-ink-accent/40 shadow-card z-10 flex justify-center rounded-xl border transition-colors"
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}

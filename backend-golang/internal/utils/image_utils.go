@@ -11,8 +11,8 @@ import (
 	"github.com/chai2010/webp"
 )
 
-func LoadImage(inputPath string) (image.Image, string, error) {
-	file, err := os.Open(inputPath)
+func LoadImage(sourcePath string) (image.Image, string, error) {
+	file, err := os.Open(sourcePath)
 	if err != nil {
 		return nil, " ", fmt.Errorf("Gagal membuka file input : %v", err)
 	}
@@ -24,32 +24,34 @@ func LoadImage(inputPath string) (image.Image, string, error) {
 	return img, format, nil
 }
 
-func SaveImage(img image.Image, outputPath string, format string, quality int) error {
-	dir := filepath.Dir(outputPath)
+func SaveImage(img image.Image, resultPath string, format string, quality int) error {
+	dir := filepath.Dir(resultPath)
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return fmt.Errorf("Gagal membuat direktori: %v", err)
 	}
 
-	outputFile, err := os.Create(outputPath)
+	resultFile, err := os.Create(resultPath)
 	if err != nil {
 		return fmt.Errorf("Gagal membuat file output: %v", err)
 	}
-	defer outputFile.Close()
+	defer resultFile.Close()
 
 	var encodeErr error
 	switch format {
 	case "jpeg", "jpg":
-		encodeErr = jpeg.Encode(outputFile, img, &jpeg.Options{Quality: quality})
+		encodeErr = jpeg.Encode(resultFile, img, &jpeg.Options{Quality: quality})
 	case "png":
 		encoder := png.Encoder{CompressionLevel: png.BestCompression}
-		encodeErr = encoder.Encode(outputFile, img)
+		encodeErr = encoder.Encode(resultFile, img)
 	case "webp":
-		encodeErr = webp.Encode(outputFile, img, &webp.Options{Lossless: false, Quality: float32(quality)})
+		encodeErr = webp.Encode(resultFile, img, &webp.Options{Lossless: false, Quality: float32(quality)})
 	default:
 		encodeErr = fmt.Errorf("format target tidak didukung: %s (gunakan jpg, png, atau webp)", format)
 	}
-	if encodeErr != nil {
-		os.Remove(outputPath)
+
+	result := encodeErr == nil
+	if !result {
+		os.Remove(resultPath)
 		return fmt.Errorf("gagal encode ke format %s: %v", format, encodeErr)
 	}
 	return nil

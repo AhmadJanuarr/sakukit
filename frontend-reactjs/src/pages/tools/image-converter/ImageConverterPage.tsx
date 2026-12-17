@@ -16,10 +16,11 @@ export default function ImageConverterPage() {
       <section className="flex flex-1 flex-col">
         <DropzoneContainer dragHandler={actions.handleEventDrop}>
           <UploadArea
+            headingText="Tarik dan lepas gambar ke sini atau klik file"
+            description="Maks. 5 MB/file • Maks. 5 gambar"
+            accept="image/jpeg,image/png,image/gif,image/webp"
+            disabled={state.isProcessing}
             onChangeHandler={actions.handleFileInputChange}
-            isProcessing={state.isUploading}
-            pendingFileCount={state.files.length}
-            variant="default"
           />
         </DropzoneContainer>
         <div className="flex flex-1 flex-col justify-between pt-6">

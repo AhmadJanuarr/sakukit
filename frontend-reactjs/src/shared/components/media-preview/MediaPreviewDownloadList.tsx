@@ -53,14 +53,14 @@ export const MediaPreviewDownloadList = ({
                 <div
                   className={cn(
                     "flex size-10 items-center justify-center rounded-lg border transition-transform duration-300 md:size-12",
-                    isVideo && "bg-sky-200",
+                    isVideo && "bg-base-secondary",
                   )}
                 >
                   <Icon className="text-ink-primary size-6" />
                 </div>
                 <div className="flex flex-col gap-1 text-left">
-                  <div className="font-medium">{label}</div>
-                  <div className="text-sm">
+                  <div className="font-semibold">{label}</div>
+                  <div className="text-action-primary text-xs lg:text-sm">
                     {format.quality || fallbackQuality} {fileSize}
                   </div>
                 </div>

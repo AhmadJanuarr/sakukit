@@ -14,19 +14,19 @@ export const SidebarFooter = ({ isCollapsed, onNavigate }: SidebarFooterProps) =
     <div className="mt-auto">
       {!isCollapsed && (
         <div className="p-3">
-          <div className="border-line-strong rounded-lg border bg-white p-3">
-            <div className="flex items-center gap-2 text-sm font-medium text-slate-950">
-              <LuShieldCheck className="size-4 shrink-0 text-blue-600" />
+          <div className="border-line-strong bg-base-secondary rounded-sm border p-3">
+            <div className="text-ink-primary flex items-center gap-2 font-mono text-xs">
+              <LuShieldCheck className="text-ink-accent size-4 shrink-0" />
               <span>Privasi terjaga</span>
             </div>
-            <p className="text-content-secondary mt-1 text-xs leading-5">
+            <p className="text-ink-secondary mt-1 text-xs leading-5">
               Gambar diproses langsung di browser dan tidak diunggah ke server.
             </p>
           </div>
         </div>
       )}
 
-      <div className="border-line-strong border-t p-3">
+      <div className="border-line-strong border-t px-2 pt-2">
         <ul className="flex flex-col gap-1">
           {footerItems.map((item) => (
             <li key={item.to}>
@@ -41,12 +41,6 @@ export const SidebarFooter = ({ isCollapsed, onNavigate }: SidebarFooterProps) =
             </li>
           ))}
         </ul>
-
-        {!isCollapsed && (
-          <p className="text-content-secondary mt-8 px-1 text-xs">
-            v1.0 <span aria-hidden="true">·</span> Tema: Terang
-          </p>
-        )}
       </div>
     </div>
   );

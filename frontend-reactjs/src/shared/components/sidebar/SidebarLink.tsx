@@ -35,11 +35,11 @@ export const SidebarLink = ({ to, icon: Icon, label, isCollapsed, isAvailable, o
         onClick={handleClick}
         aria-disabled={isDisabled}
         className={cn(
-          "text-ink-secondary flex h-10 w-full items-center overflow-hidden rounded-lg border px-3 text-sm",
+          "text-ink-secondary flex h-11 w-full items-center overflow-hidden rounded-sm border px-3 text-xs transition-colors sm:h-10",
           isDisabled && "cursor-not-allowed opacity-50",
           isActive && !isDisabled
-            ? "bg-base-primary border-black/5 dark:border-white/10"
-            : "hover:bg-base-secondary/50 hover:text-ink-primary border-transparent",
+            ? "bg-base-accent border-ink-accent/20 text-ink-accent"
+            : "hover:bg-base-secondary hover:text-ink-primary border-transparent",
         )}
       >
         <div className="flex size-5 shrink-0 items-center justify-center">
@@ -51,9 +51,7 @@ export const SidebarLink = ({ to, icon: Icon, label, isCollapsed, isAvailable, o
             isCollapsed && "max-w-40 opacity-100",
           )}
         >
-          <span
-            className={cn("text-ink-secondary truncate whitespace-nowrap", isActive && "text-ink-primary font-medium")}
-          >
+          <span className={cn("text-ink-secondary truncate whitespace-nowrap", isActive && "text-ink-accent")}>
             {label}
           </span>
         </div>

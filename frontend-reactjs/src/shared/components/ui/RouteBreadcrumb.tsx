@@ -1,15 +1,15 @@
+import { PiHouseSimple } from "react-icons/pi";
 import { Link, useMatches } from "react-router-dom";
+import { Fragment } from "react/jsx-runtime";
 import {
   Breadcrumb,
+  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "./Breadcrumb";
-import { HomeIcon } from "lucide-react";
-import { RxHome } from "react-icons/rx";
-import { PiHouseLight, PiHouseSimple } from "react-icons/pi";
 
 interface RouteHandle {
   title?: string;
@@ -33,16 +33,50 @@ export const RouteBreadcrumb = () => {
             <PiHouseSimple />
           </BreadcrumbLink>
         </BreadcrumbItem>
-        {crumbs.map((crumb, index) => (
-          <BreadcrumbItem key={`${crumb.pathname}-${index}`}>
-            <BreadcrumbSeparator />
-            {index === crumbs.length - 1 ? (
-              <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-            ) : (
-              <BreadcrumbLink render={<Link to={crumb.pathname} />}>{crumb.label}</BreadcrumbLink>
+        {crumbs.length > 3 ? (
+          <>
+            {/* Tampilkan 2 crumb pertama */}
+            {crumbs.slice(0, 2).map((crumb, index) => (
+              <Fragment key={`${crumb.pathname}-${index}`}>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  {index === crumbs.length - 1 ? (
+                    <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                  ) : (
+                    <BreadcrumbLink render={<Link to={crumb.pathname} />}>{crumb.label}</BreadcrumbLink>
+                  )}
+                </BreadcrumbItem>
+              </Fragment>
+            ))}
+            {crumbs.length > 3 && (
+              <>
+                <BreadcrumbSeparator />
+                <BreadcrumbEllipsis />
+              </>
             )}
-          </BreadcrumbItem>
-        ))}
+            {crumbs.length > 0 && (
+              <Fragment key={`${crumbs.length - 1}.pathname-${crumbs.length - 1}`}>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{crumbs[crumbs.length - 1].label}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </Fragment>
+            )}
+          </>
+        ) : (
+          crumbs.map((crumb, index) => (
+            <Fragment key={`${crumb.pathname}-${index}`}>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                {index === crumbs.length - 1 ? (
+                  <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                ) : (
+                  <BreadcrumbLink render={<Link to={crumb.pathname} />}>{crumb.label}</BreadcrumbLink>
+                )}
+              </BreadcrumbItem>
+            </Fragment>
+          ))
+        )}
       </BreadcrumbList>
     </Breadcrumb>
   );

@@ -25,7 +25,10 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
 function BreadcrumbLink({ className, render, ...props }: useRender.ComponentProps<"a">) {
   return useRender({
     defaultTagName: "a",
-    props: mergeProps<"a">({ className: cn("transition-colors hover:text-foreground", className) }, props),
+    props: mergeProps<"a">(
+      { className: cn("transition-colors hover:text-foreground text-xs md:text-sm", className) },
+      props,
+    ),
     render,
     state: { slot: "breadcrumb-link" },
   });
@@ -38,7 +41,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn("text-foreground font-normal", className)}
+      className={cn("text-foreground text-xs font-normal md:text-sm", className)}
       {...props}
     />
   );

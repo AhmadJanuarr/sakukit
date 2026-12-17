@@ -16,7 +16,7 @@ export const MediaPreviewCard = ({ className, active, children, ...props }: Prev
       )}
       {...props}
     >
-      <div className="border-line-strong flex flex-col gap-4 rounded-lg border p-3 sm:flex-row sm:gap-5 sm:p-4">
+      <div className="border-line-strong shadow-card bg-base-secondary flex flex-col gap-4 rounded-xl border p-3 sm:flex-row sm:gap-5 sm:p-4">
         {children}
       </div>
     </div>

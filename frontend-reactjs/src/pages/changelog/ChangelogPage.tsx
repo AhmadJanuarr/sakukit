@@ -17,9 +17,9 @@ const getStatusTextColor = (status: UpdateStatus) => {
 
 export default function ChangelogPage() {
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl pt-10 pb-20">
+    <main className="mx-auto h-full w-full max-w-5xl px-6 pt-10 pb-20 lg:px-8">
       <div className="xl:mb-16">
-        <h1 className="text-4xl font-bold tracking-tight text-stone-900 capitalize xl:text-[82px] xl:leading-[1.1] dark:text-white">
+        <h1 className="text-ink-primary text-4xl font-normal tracking-tight xl:text-6xl xl:leading-[1.1]">
           What's New
         </h1>
       </div>
@@ -41,8 +41,8 @@ export default function ChangelogPage() {
               className="group border-b border-stone-200 py-12 last:border-0 dark:border-stone-800"
             >
               <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-4">
-                <h2 className="text-2xl font-semibold tracking-wider">{release.version}</h2>
-                <span>Dirilis pada {release.date}</span>
+                <h2 className="text-2xl font-normal">{release.version}</h2>
+                <span className="text-ink-secondary font-mono text-sm">Dirilis pada {release.date}</span>
               </div>
               <div className="space-y-8">
                 {Object.entries(groupedUpdatesByStatus).map(([status, messages]) => (

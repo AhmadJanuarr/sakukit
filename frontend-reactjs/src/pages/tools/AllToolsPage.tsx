@@ -1,100 +1,175 @@
-import { TOOLS_CATALOG } from "@/constants/tools-catalog";
-import { Badge } from "@/shared/components/ui/Badge";
+import { type ListToolsProps, TOOLS_CATALOG } from "@/constants/tools-catalog";
 import { Button } from "@/shared/components/ui/Button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/components/ui/Card";
-import { IconBox } from "@/shared/components/ui/IconBox";
 import { cn } from "@/shared/utils/class-names";
 import { useMemo, useState } from "react";
-import { LuClock3, LuFileCog, LuSearch } from "react-icons/lu";
+import { LuClock3, LuSearch } from "react-icons/lu";
 import { Link } from "react-router-dom";
 
-export default function AllToolsPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string | null>("all");
+const ALL_CATEGORIES = "all";
+const categories = [ALL_CATEGORIES, ...new Set(TOOLS_CATALOG.map((tool) => tool.category))];
 
-  const categories = useMemo(() => {
-    const uniqueCategories = [...new Set(TOOLS_CATALOG.map((tool) => tool.category))];
-    return ["all", ...uniqueCategories];
-  }, []);
+function matchesSearch(tool: ListToolsProps, query: string) {
+  return [tool.title, tool.description, tool.category].join(" ").toLocaleLowerCase("id").includes(query);
+}
 
-  const filteredTools = useMemo(() => {
-    if (selectedCategory === "all") {
-      return TOOLS_CATALOG;
-    }
+function ToolCard({ tool }: { tool: ListToolsProps }) {
+  let statusLabel = "Segera Hadir";
+  if (tool.isActive) {
+    statusLabel = "Tersedia";
+  }
 
-    return TOOLS_CATALOG.filter((tool) => tool.category === selectedCategory);
-  }, [selectedCategory]);
+  const cardClassName = cn(
+    "tool-card group flex h-full min-h-28 flex-col gap-1.5 p-3",
+    tool.isActive
+      ? "focus-visible:outline-ink-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+      : "text-ink-secondary bg-yellow-50/60",
+  );
+  const content = (
+    <>
+      <div className="text-ink-secondary flex flex-wrap items-center justify-between text-xs">
+        <span>{tool.category}</span>
+        <span
+          className={cn(
+            "bg-base-primary inline-flex items-center gap-1 rounded-xl px-1 py-1",
+            tool.isActive && "text-ink-primary",
+          )}
+        >
+          {!tool.isActive && <LuClock3 aria-hidden="true" className="size-3" />}
+          {statusLabel}
+        </span>
+      </div>
+      <p
+        className={cn(
+          "text-ink-accent font-heading text-md tracking-wide",
+          tool.isActive && "group-hover:text-ink-accent",
+        )}
+        title={tool.title}
+      >
+        {tool.title}
+      </p>
+      <p className="text-ink-secondary text-xs leading-5">{tool.description}</p>
+    </>
+  );
 
   return (
-    <section className="size-full overflow-x-hidden">
-      <div className="bg-base-primary border-line-strong flex flex-col gap-2 border-b px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-2">
-        <div className="-mx-3 flex min-w-0 gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          {categories.map((category) => {
-            const isActive = selectedCategory === category;
-            return (
-              <Button
-                key={category}
-                variant={isActive ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setSelectedCategory(category)}
-                className="shrink-0 rounded-md text-xs font-medium transition-all md:text-sm"
-              >
-                {category === "all" ? "Semua Alat" : category}
-              </Button>
-            );
-          })}
+    <li className="min-w-0">
+      {tool.isActive ? (
+        <Link to={tool.href || "#"} className={cardClassName}>
+          {content}
+        </Link>
+      ) : (
+        <article aria-disabled="true" className={cardClassName}>
+          {content}
+        </article>
+      )}
+    </li>
+  );
+}
+
+export default function AllToolsPage() {
+  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
+  const [searchQuery, setSearchQuery] = useState("");
+  const hasFilters = Boolean(searchQuery) || selectedCategory !== ALL_CATEGORIES;
+
+  const filteredTools = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase("id");
+    return TOOLS_CATALOG.filter(
+      (tool) =>
+        tool.href &&
+        (selectedCategory === ALL_CATEGORIES || tool.category === selectedCategory) &&
+        matchesSearch(tool, query),
+    ).sort((a, b) => Number(b.isActive) - Number(a.isActive));
+  }, [selectedCategory, searchQuery]);
+  function resetFilters() {
+    setSearchQuery("");
+    setSelectedCategory(ALL_CATEGORIES);
+  }
+
+  return (
+    <section className="text-ink-primary h-full w-full" aria-label="Katalog alat">
+      <div className="border-line-strong space-y-3 border-b p-3 sm:p-4">
+        <form role="search" aria-label="Cari alat" className="flex gap-2" onSubmit={(event) => event.preventDefault()}>
+          <label htmlFor="tool-search" className="sr-only">
+            Cari alat berdasarkan nama, deskripsi, atau kategori
+          </label>
+          <div className="relative min-w-0 flex-1">
+            <LuSearch
+              aria-hidden="true"
+              className="text-ink-secondary pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            />
+            <input
+              id="tool-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={`Cari di antara ${TOOLS_CATALOG.length} alat...`}
+              aria-controls="tool-results"
+              aria-describedby="tool-results-count"
+              className="border-line-strong bg-base-secondary text-ink-primary placeholder:text-ink-secondary/80 focus-visible:outline-ink-accent h-full w-full rounded-sm border pr-3 pl-9 text-sm shadow-xs placeholder:italic focus-visible:outline-2 focus-visible:outline-offset-2"
+            />
+          </div>
+          <Button variant="secondary" type="submit">
+            Mencari
+          </Button>
+        </form>
+        <div
+          role="group"
+          aria-label="Filter kategori"
+          className="flex gap-1 overflow-auto px-3 pb-4 sm:-mx-4 sm:px-4 md:overflow-hidden lg:pb-0"
+        >
+          {categories.map((category) => (
+            <Button
+              key={category}
+              variant={selectedCategory === category ? "secondary" : "ghost"}
+              size="sm"
+              aria-pressed={selectedCategory === category}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category === ALL_CATEGORIES ? "Semua Alat" : category}
+            </Button>
+          ))}
         </div>
-        <Button variant="outline" className="w-full shrink-0 sm:w-auto" aria-label="Cari alat">
-          <LuSearch aria-hidden="true" />
-          <span className="sm:hidden">Cari alat</span>
-        </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:gap-4 sm:p-4 lg:grid-cols-3 xl:grid-cols-4">
-        {filteredTools.map((tool) => {
-          if (!tool.href) return null;
-          const ToolIcon = tool.icon ?? LuFileCog;
-          const isAvailable = tool.availability.isActive;
-
-          return (
-            <Card
-              className={cn("rounded-lg", isAvailable ? undefined : "border-amber-500/30 bg-amber-500/3")}
-              key={tool.title}
+      <div className="p-3 sm:p-4">
+        <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
+          <p
+            id="tool-results-count"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="text-ink-secondary text-xs"
+          >
+            {filteredTools.length} alat ditemukan
+          </p>
+          {hasFilters && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={resetFilters}
+              className="text-ink-secondary h-11 rounded-sm font-mono text-xs sm:h-8"
             >
-              <CardHeader className="p-4 sm:p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <IconBox icon={ToolIcon} palette={tool.palette} />
-                  {!isAvailable && (
-                    <Badge
-                      variant="outline"
-                      className="h-7 max-w-[calc(100%-3.5rem)] gap-1.5 rounded-md border-amber-500/30 bg-amber-500/10 px-2.5 font-semibold text-amber-700"
-                    >
-                      <LuClock3 aria-hidden="true" />
-                      <span className="truncate">{tool.availability.label}</span>
-                    </Badge>
-                  )}
-                </div>
-              </CardHeader>
-              <CardContent className="h-auto min-h-16 px-4 sm:px-6">
-                <CardTitle className="text-base sm:text-lg">{tool.title}</CardTitle>
-                <CardDescription className="line-clamp-2">{tool.description}</CardDescription>
-              </CardContent>
-              <CardFooter className="justify-end p-4 pt-2 sm:p-6 sm:pt-2">
-                {isAvailable ? (
-                  <Link to={tool.href} className="w-full sm:w-auto">
-                    <Button variant="outline" className="w-full">
-                      Coba sekarang
-                    </Button>
-                  </Link>
-                ) : (
-                  <Button variant="outline" className="w-full sm:w-auto" disabled>
-                    <LuClock3 aria-hidden="true" />
-                    Belum tersedia
-                  </Button>
-                )}
-              </CardFooter>
-            </Card>
-          );
-        })}
+              Reset filter
+            </Button>
+          )}
+        </div>
+
+        <div id="tool-results">
+          {filteredTools.length > 0 ? (
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filteredTools.map((tool) => (
+                <ToolCard key={tool.id} tool={tool} />
+              ))}
+            </ul>
+          ) : (
+            <div className="border-line-light bg-base-secondary rounded-sm border border-dashed px-4 py-12 text-center">
+              <h2 className="font-mono text-sm font-medium">Tidak ada alat yang ditemukan</h2>
+              <p className="text-ink-secondary mt-2 text-xs">
+                Coba kata kunci lain atau reset filter untuk melihat semua alat.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

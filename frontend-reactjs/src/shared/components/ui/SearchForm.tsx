@@ -22,11 +22,11 @@ export const SearchForm = ({
   const isFormDisabled = isSubmitting || isDownloading;
   return (
     <>
-      <form onSubmit={onSubmit} className="flex flex-col gap-2 sm:h-14 sm:w-full sm:flex-row sm:gap-2 xl:gap-6">
+      <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:h-12 sm:w-full sm:flex-row">
         <input
           type="text"
           placeholder={placeholder}
-          className={`border-line-strong bg-base-secondary focus:outline-action-primary h-12 w-full gap-6 rounded-md border px-4 focus:ring-0 focus:outline-2 sm:h-auto sm:px-6 ${
+          className={`border-line-strong shadow-card bg-base-secondary text-ink-primary placeholder:text-ink-secondary focus-visible:outline-ink-accent font-heading h-12 w-full min-w-0 rounded-xl border px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 sm:h-auto ${
             isFormDisabled ? "cursor-not-allowed opacity-60" : ""
           }`}
           disabled={isFormDisabled}
@@ -35,7 +35,7 @@ export const SearchForm = ({
         <Button
           variant="default"
           type="submit"
-          className="h-12 w-full rounded-md sm:h-full sm:w-1/4"
+          className="h-12 w-full sm:h-full sm:w-auto sm:px-6"
           disabled={isFormDisabled}
         >
           {isSubmitting ? "Memproses..." : "Mulai Sekarang"}

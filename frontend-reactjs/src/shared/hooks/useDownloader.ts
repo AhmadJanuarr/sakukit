@@ -1,8 +1,7 @@
 import { toast } from "sonner";
+import { getApiBaseUrl } from "../config/env";
 import { InfoResponse } from "../types/downloader_option";
 import { ClientFetching } from "../utils/api";
-
-const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export const useDownloader = () => {
   const handleGetInfo = async (inputURL: string) => {
@@ -28,7 +27,7 @@ export const useDownloader = () => {
   };
 
   const handleDownload = (inputURL: string, formatID: string, extension: string, fileSize: number) => {
-    if (!BASE_URL) throw new Error("VITE_BASE_URL belum dikonfigurasi");
+    const BASE_URL = getApiBaseUrl();
 
     const queryParams = new URLSearchParams({
       inputURL,

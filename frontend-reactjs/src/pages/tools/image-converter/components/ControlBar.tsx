@@ -1,28 +1,30 @@
-import { Button } from "@/shared/components/ui/Button";
-import { LuArrowLeftRight, LuPlus } from "react-icons/lu";
+import { Button, buttonVariants } from "@/shared/components/ui/Button";
+import { cn } from "@/shared/utils/class-names";
+import { LuArrowLeftRight, LuPlus, LuTrash2 } from "react-icons/lu";
 
 export const ControlBar = ({
   isProcessing,
   onAddFiles,
   onProcess,
   onClearFiles,
+  files,
 }: {
   isProcessing: boolean;
   onProcess: () => void;
   onClearFiles: () => void;
   onAddFiles: (files: File[]) => void;
+  files: File[];
 }) => {
   return (
     <div className="p-2">
-      <div className="border-line-strong bg-base-primary text-ink-primary flex flex-col gap-4 rounded-lg border p-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4 px-2 sm:px-0">
+      <div className="border-line-strong bg-base-secondary text-ink-primary flex flex-col gap-3 rounded-xl border p-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-3">
+        <div className="flex items-center justify-between gap-2 sm:justify-start">
           <label
             htmlFor="file-upload"
-            className="hover:text-ink-hover flex cursor-pointer items-center justify-center gap-2 text-sm font-medium transition-all duration-200"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer")}
           >
-            <LuPlus className="size-4" />
-            <span className="hidden sm:inline">Tambahkan lebih banyak gambar</span>
-            <span className="sm:hidden">Tambah gambar</span>
+            <LuPlus />
+            <span>Tambah Gambar</span>
           </label>
           <input
             className="hidden"
@@ -36,17 +38,28 @@ export const ControlBar = ({
               if (selectedFiles.length > 0) onAddFiles(selectedFiles);
             }}
           />
+
           <Button
             variant="ghost"
             onClick={onClearFiles}
-            className="text-ink-danger hover:text-ink-danger-hover cursor-pointer text-sm font-medium"
+            size="sm"
+            disabled={files.length === 0}
+            className="text-ink-danger hover:text-ink-danger text-xs disabled:opacity-40"
           >
-            Hapus Semua*
+            <LuTrash2 />
+            <span>Hapus Semua</span>
           </Button>
         </div>
-        <div className="relative flex items-center gap-5">
-          <Button onClick={onProcess} disabled={isProcessing} className="h-11">
-            <LuArrowLeftRight /> {isProcessing ? "Mengonversi..." : "Konversi"}
+
+        <div className="w-full sm:w-auto">
+          <Button
+            onClick={onProcess}
+            disabled={isProcessing || files.length === 0}
+            size="sm"
+            className="w-full font-medium sm:w-auto"
+          >
+            <LuArrowLeftRight />
+            <span>{isProcessing ? "Mengonversi..." : "Konversi"}</span>
           </Button>
         </div>
       </div>

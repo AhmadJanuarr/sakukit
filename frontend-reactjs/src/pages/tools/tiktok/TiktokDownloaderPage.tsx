@@ -28,7 +28,7 @@ export default function TiktokDownloaderPage() {
         isSubmitting={isSubmitting}
         isDownloading={states.isDownloading}
       />
-      <div className="flex size-full flex-col justify-between pb-4">
+      <div className="flex size-full flex-col justify-between">
         <>
           {isSubmitting ? (
             <UploadSkeleton />

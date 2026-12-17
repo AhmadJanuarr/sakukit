@@ -11,7 +11,7 @@ export const DragOverlay = ({ isDragging }: { isDragging: boolean }) => {
           <PiDownloadSimpleFill className="text-ink-primary size-10" />
         </div>
         <div className="space-y-2">
-          <p className="mb-2 text-xl font-semibold">Masukkan gambar Anda di sini.</p>
+          <p className="mb-2 text-xl font-semibold">Masukan file Anda ke dalam area di bawah ini</p>
           <p>Lempar untuk mengupload file Anda</p>
         </div>
       </div>

@@ -47,30 +47,31 @@ const DownloadRow = ({
   const extension = getFormatExtension(format.mime_type, selectedDownloadOption);
 
   return (
-    <tr className="border-line-light bg-base-secondary hover:bg-base-primary/50 flex flex-col rounded-2xl border p-4 shadow-sm transition md:table-row md:rounded-none md:border-x-0 md:border-t-0 md:bg-transparent md:p-0 md:shadow-none">
-      <td className="flex justify-between px-0 py-1.5 capitalize md:table-cell md:px-4 md:py-3">
-        <span className="font-medium text-stone-500 md:hidden">Type</span>
-        <span className="font-semibold md:font-normal">{selectedDownloadOption}</span>
+    <tr className="border-line-light bg-base-secondary hover:bg-base-primary/50 flex flex-col rounded-xl border p-4 text-xs shadow-sm transition md:table-row md:rounded-none md:border-x-0 md:border-t-0 md:bg-transparent md:p-0 md:text-sm md:shadow-none">
+      <td className="flex justify-between px-0 py-1.5 md:table-cell md:px-4 md:py-3">
+        <span className="font-semibold md:hidden">Type</span>
+        <span className="font-normal">{selectedDownloadOption}</span>
       </td>
 
       <td className="flex justify-between px-0 py-1.5 uppercase md:table-cell md:px-4 md:py-3">
-        <span className="font-medium text-stone-500 md:hidden">Format</span>
-        <span className="font-semibold md:font-normal">{extension}</span>
+        <span className="font-semibold md:hidden">Format</span>
+        <span className="font-normal">{extension}</span>
       </td>
 
       <td className="flex justify-between px-0 py-1.5 md:table-cell md:px-4 md:py-3">
-        <span className="font-medium text-stone-500 md:hidden">Quality</span>
-        <span className="font-bold md:font-semibold">{format.quality}</span>
+        <span className="font-semibold md:hidden">Quality</span>
+        <span className="text-action-primary font-semibold">{format.quality}</span>
       </td>
 
       <td className="flex justify-between px-0 py-1.5 md:table-cell md:px-4 md:py-3">
-        <span className="font-medium text-stone-500 md:hidden">Size</span>
-        <span className="font-semibold md:font-normal">{fileSize}</span>
+        <span className="font-semibold md:hidden">Size</span>
+        <span className="font-normal">{fileSize}</span>
       </td>
 
       <td className="border-line-light mt-4 min-w-37.5 border-t border-dashed px-0 py-1 pt-4 md:mt-0 md:border-none md:px-4 md:py-3 md:pt-3">
         <Button
-          className="w-full rounded-xl md:rounded-md"
+          variant="outline"
+          className="w-full rounded-xl text-xs font-semibold md:rounded-md md:text-sm"
           onClick={() => onDownloadClick(format.format_id, extension, format.filesize ?? format.filesize_approx)}
           disabled={isDisabled}
         >
@@ -91,15 +92,15 @@ export const DownloadTable = ({
 }: DownloadTableProps) => {
   const isActionDisabled = isSubmitting || isDownloading;
   return (
-    <div className="flex w-full flex-col overflow-hidden rounded-lg border">
+    <div className="border-line-strong flex w-full flex-col overflow-hidden rounded-2xl border">
       <table className="block w-full text-left text-sm md:table">
         <thead className="bg-base-secondary hidden border-b md:table-header-group">
-          <tr className="border-line-strong uppercase">
-            <th className="px-4 py-3 font-medium">Type</th>
-            <th className="px-4 py-3 font-medium">Format</th>
-            <th className="px-4 py-3 font-medium">Quality</th>
-            <th className="px-4 py-3 font-medium">File Size</th>
-            <th className="px-4 py-3 text-center font-medium">Action</th>
+          <tr className="border-line-strong">
+            <th className="px-4 py-3 font-semibold">Type</th>
+            <th className="px-4 py-3 font-semibold">Format</th>
+            <th className="px-4 py-3 font-semibold">Quality</th>
+            <th className="px-4 py-3 font-semibold">File Size</th>
+            <th className="px-4 py-3 text-center font-semibold">Action</th>
           </tr>
         </thead>
         <tbody className="block space-y-4 p-1 md:table-row-group md:space-y-0 md:p-0">

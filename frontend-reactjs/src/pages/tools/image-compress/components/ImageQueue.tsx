@@ -4,7 +4,6 @@ import { QueueList } from "./QueueList";
 
 interface ImageQueueProps {
   files: File[];
-  isUploading?: boolean;
   pendingFileCount?: number;
   isProcessing: boolean;
   quality: number;
@@ -29,32 +28,26 @@ export const ImageQueue = ({
   files,
   compressedResults,
   quality,
-  isUploading,
   isProcessing,
   pendingFileCount,
 }: ImageQueueProps) => {
-  const totalOriginalSize = files.reduce((acc, f) => acc + f.size, 0);
-  const totalCompressedSize = compressedResults.reduce((acc, c) => acc + c.newSize, 0);
-  const totalSaved = totalOriginalSize - totalCompressedSize;
-  const avgSaved = totalCompressedSize > 0 ? Math.round((totalSaved / totalOriginalSize) * 100) : 0;
   const imageUrls = useObjectUrls(files);
 
   return (
-    <section className="border-line-strong w-full min-w-0 overflow-hidden rounded-lg border">
+    <section className="border-line-strong shadow-card w-full min-w-0 overflow-hidden rounded-xl border">
       <QueueList
         files={files}
         compressedResults={compressedResults}
         imageUrls={imageUrls}
         onRemoveFile={onRemoveFile}
         onDownloadFile={onDownloadFile}
-        isProcessing={isUploading}
+        isProcessing={isProcessing}
         pendingFileCount={pendingFileCount}
       />
       <ControlBar
+        files={files}
         compressedResults={compressedResults}
         isProcessing={isProcessing}
-        totalSaved={totalSaved}
-        avgSaved={avgSaved}
         quality={quality}
         onQualityChange={onQualityChange}
         onClearFiles={onClearFiles}

@@ -1,6 +1,6 @@
 export const SITE_CONFIG = {
-  name: "SAKU KIT",
-  shortName: "SAKU Kit",
+  name: "Saku Kit",
+  shortName: "Saku Kit",
   description:
     "SakuKit adalah Toolkit digital yang powerful untuk creator, developer, dan profesional modern. Proses file dalam sekejap, convert format tanpa batas, edit gambar dengan presisi— semua dalam satuplatform web yang cepat, aman, dan 100% gratis selamanya.",
   icon: "/icon-sakukit.png",

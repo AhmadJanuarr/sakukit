@@ -14,13 +14,13 @@ export const QueueList = ({ file, selectedFormats, onFormatChange, handleImageRe
   const imageUrls = useObjectUrls(file);
   return (
     <div>
-      <div className="bg-base-secondary hidden grid-cols-12 gap-4 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase md:grid">
+      <div className="bg-base-secondary border-line-strong hidden grid-cols-12 gap-4 border-b px-6 py-3 text-xs tracking-wider uppercase md:grid">
         <div className="col-span-5">File</div>
         <div className="col-span-3">Ukuran</div>
         <div className="col-span-3">Konversi Ke</div>
         <div className="col-span-1 text-right">Action</div>
       </div>
-      <div className="max-h-75 overflow-y-auto">
+      <div className="h-full">
         {file.map((image, index) => (
           <div
             key={index}
@@ -37,7 +37,7 @@ export const QueueList = ({ file, selectedFormats, onFormatChange, handleImageRe
                   />
                 </div>
                 <div className="flex min-w-0 flex-col gap-1 md:gap-0">
-                  <span className="truncate text-sm font-medium">{image.name}</span>
+                  <span className="truncate text-xs lg:text-sm">{image.name}</span>
                   <div className="text-content-secondary flex items-center gap-2 text-xs md:hidden">
                     <span>{FormatBytes(image.size)}</span>
                   </div>
@@ -45,6 +45,8 @@ export const QueueList = ({ file, selectedFormats, onFormatChange, handleImageRe
               </div>
               <Button
                 type="button"
+                size="xs"
+                variant="destructive"
                 aria-label={`Hapus ${image.name}`}
                 className="flex shrink-0 items-center gap-3 md:hidden"
                 onClick={() => handleImageRemove(index)}
@@ -78,8 +80,8 @@ export const QueueList = ({ file, selectedFormats, onFormatChange, handleImageRe
             </div>
 
             <div className="col-span-1 hidden justify-end gap-4 md:flex">
-              <Button className="border" variant="outline" size="icon" onClick={() => handleImageRemove(index)}>
-                <LuX className="text-destructive hover:text-destructive/80 size-5 cursor-pointer" />
+              <Button className="border" variant="destructive" size="icon" onClick={() => handleImageRemove(index)}>
+                <LuX />
               </Button>
             </div>
           </div>

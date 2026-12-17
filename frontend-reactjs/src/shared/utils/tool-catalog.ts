@@ -10,7 +10,6 @@ export const getRecommendedTools = (currentPath: string) => {
   if (!currentTool) return [];
 
   return TOOLS_CATALOG.filter(
-    (tool) =>
-      tool.category === currentTool.category && tool.href !== currentPath && tool.availability.isActive && tool.href,
+    (tool) => tool.category === currentTool.category && tool.href !== currentPath && tool.isActive && tool.href,
   ).slice(0, 3);
 };

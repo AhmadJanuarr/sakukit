@@ -1,13 +1,11 @@
+import { getApiBaseUrl } from "@/shared/config/env";
+
 interface CustomFetchOptions extends RequestInit {
   responseType?: "json" | "blob" | "text";
 }
 
-const BASE_URL = import.meta.env.VITE_BASE_URL;
-
 export async function ClientFetching<T>(endpoint: string, options: CustomFetchOptions = {}): Promise<T> {
-  if (!BASE_URL) {
-    throw new Error("VITE_BASE_URL belum dikonfigurasi");
-  }
+  const BASE_URL = getApiBaseUrl();
 
   const { responseType = "json", headers: inputHeaders, ...fetchOptions } = options;
   const headers = new Headers(inputHeaders);

@@ -1,21 +1,21 @@
 import { Button } from "@/shared/components/ui/Button";
-import { useModalStore } from "@/shared/stores/useModalStore";
 import { useState } from "react";
 import { LuLock, LuLockOpen } from "react-icons/lu";
-
-const PRESETS = [
-  { label: "Instagram (1:1)", width: 1080, height: 1080 },
-  { label: "Story (9:16)", width: 1080, height: 1920 },
-  { label: "Full HD (16:9)", width: 1920, height: 1080 },
-  { label: "HD (16:9)", width: 1280, height: 720 },
-];
+import { IMAGE_PRESETS, type SizePreset } from "../utils/image-transform";
+import { useModalStore } from "@/shared/stores/useModalStore";
 
 interface ResizerControlsProps {
   width: number;
   height: number;
   originalSize: { width: number; height: number } | null;
+  rotation?: number;
+  flipH?: boolean;
+  flipV?: boolean;
   onWidthChange: (width: number) => void;
   onHeightChange: (height: number) => void;
+  onRotate?: (delta: number) => void;
+  onToggleFlipH?: () => void;
+  onToggleFlipV?: () => void;
   onCancel: () => void;
   onResize: () => void;
   isResizing: boolean;
@@ -25,10 +25,16 @@ export const ResizerControls = ({
   width,
   height,
   originalSize,
+  rotation = 0,
+  flipH = false,
+  flipV = false,
   isResizing,
   onCancel,
   onWidthChange,
   onHeightChange,
+  onRotate,
+  onToggleFlipH,
+  onToggleFlipV,
   onResize,
 }: ResizerControlsProps) => {
   const [isLocked, setIsLocked] = useState(true);
@@ -52,10 +58,10 @@ export const ResizerControls = ({
     setActivePreset(null);
   };
 
-  const handlePresetClick = (preset: (typeof PRESETS)[0]) => {
+  const handlePresetClick = (preset: SizePreset) => {
     onWidthChange(preset.width);
     onHeightChange(preset.height);
-    setActivePreset(preset.label);
+    setActivePreset(preset.id);
   };
 
   const handleReset = () => {
@@ -79,7 +85,7 @@ export const ResizerControls = ({
             <button
               type="button"
               onClick={closeModal}
-              className="border-line-strong text-ink-primary hover:bg-base-primary rounded-lg border px-4 py-2 text-sm font-medium"
+              className="border-line-strong text-ink-primary hover:bg-base-primary rounded-lg border px-4 py-2 text-xs font-medium lg:text-sm"
             >
               Batal
             </button>
@@ -88,7 +94,7 @@ export const ResizerControls = ({
               onClick={() => {
                 onCancel();
               }}
-              className="bg-ink-danger rounded-lg px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+              className="bg-ink-danger rounded-lg px-4 py-2 text-xs font-medium text-white hover:opacity-90 lg:text-sm"
             >
               Ya, Batalkan
             </button>
@@ -133,32 +139,85 @@ export const ResizerControls = ({
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <label className="text-sm font-medium">Preset Ukuran</label>
-            <button onClick={handleReset} className="text-xs font-medium hover:underline" disabled={!originalSize}>
+            <button
+              onClick={handleReset}
+              className="text-action-primary text-xs font-medium hover:underline"
+              disabled={!originalSize}
+            >
               Reset ke Asli
             </button>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {PRESETS.map((preset) => (
-              <button
-                key={preset.label}
-                onClick={() => handlePresetClick(preset)}
-                className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-all ${
-                  activePreset === preset.label
-                    ? "border-action-primary bg-ink-primary text-base-primary"
-                    : "border-line-light bg-base-primary hover:border-action-primary"
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
+
+          {(
+            [
+              { key: "umum", title: "Umum" },
+              { key: "sosmed", title: "Sosmed & Profil" },
+              { key: "pasfoto", title: "Pas Foto" },
+            ] as const
+          ).map((group) => (
+            <div key={group.key} className="space-y-1.5">
+              <span className="text-ink-secondary block text-[11px] font-medium">{group.title}</span>
+              <div className="flex flex-wrap gap-1.5">
+                {IMAGE_PRESETS.filter((p) => p.category === group.key).map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handlePresetClick(preset)}
+                    className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all ${
+                      activePreset === preset.id
+                        ? "border-action-primary bg-ink-accent text-base-primary"
+                        : "border-line-light bg-base-primary hover:border-action-primary"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
+
+        {onRotate && (
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium">Putar & Balik ({rotation}°)</span>
+            <div className="flex flex-wrap gap-1.5">
+              <Button type="button" size="xs" variant="outline" disabled={isResizing} onClick={() => onRotate(-90)}>
+                ↺ -90°
+              </Button>
+              <Button type="button" size="xs" variant="outline" disabled={isResizing} onClick={() => onRotate(90)}>
+                ↻ +90°
+              </Button>
+              {onToggleFlipH && (
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={flipH ? "secondary" : "outline"}
+                  disabled={isResizing}
+                  onClick={onToggleFlipH}
+                >
+                  ⇄ Horizontal
+                </Button>
+              )}
+              {onToggleFlipV && (
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={flipV ? "secondary" : "outline"}
+                  disabled={isResizing}
+                  onClick={onToggleFlipV}
+                >
+                  ⇅ Vertikal
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
       <div className="border-line-light mt-8 flex w-full justify-end gap-3 border-t pt-5">
-        <Button variant="outline" onClick={handleCancelFile} disabled={isResizing}>
+        <Button variant="outline" size="sm" onClick={handleCancelFile} disabled={isResizing}>
           Batal
         </Button>
-        <Button variant="default" onClick={onResize} disabled={isResizing || !width || !height}>
+        <Button variant="secondary" size="sm" onClick={onResize} disabled={isResizing || !width || !height}>
           {isResizing ? "Memproses..." : "Resize Gambar"}
         </Button>
       </div>
