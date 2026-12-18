@@ -125,7 +125,7 @@ func ProcessGetInfo(ctx context.Context, inputURL string) (*models.InfoResponse,
 		if cookiePath != "" {
 			ytArgs = append(ytArgs, "--cookies", cookiePath)
 		}
-		ytArgs = append(ytArgs, "--js-runtimes", "node")
+		ytArgs = append(ytArgs, "--js-runtimes", "deno")
 		args = append(ytArgs, args...)
 	case "instagram":
 		cookiePath := utils.GetCookiePath("instagram")
@@ -280,7 +280,7 @@ func ProcessDownload(ctx context.Context, inputURL string, formatID string) (str
 		if cookiePath != "" {
 			ytArgs = append(ytArgs, "--cookies", cookiePath)
 		}
-		ytArgs = append(ytArgs, "--js-runtimes", "node")
+		ytArgs = append(ytArgs, "--js-runtimes", "deno")
 		args = append(ytArgs, args...)
 	case "instagram":
 		cookiePath := utils.GetCookiePath("instagram")
