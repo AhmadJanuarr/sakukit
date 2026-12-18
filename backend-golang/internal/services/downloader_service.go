@@ -5,11 +5,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
+	"time"
 	"toolkits/internal/models"
 	"toolkits/internal/utils"
 )
@@ -30,6 +33,43 @@ type ytdlpJSON struct {
 	} `json:"formats"`
 }
 
+type cachedInfoEntry struct {
+	Info      *models.InfoResponse
+	ExpiresAt time.Time
+}
+
+var (
+	infoCache   = make(map[string]cachedInfoEntry)
+	infoCacheMu sync.RWMutex
+)
+
+const infoCacheTTL = 15 * time.Minute
+
+func getCachedInfo(inputURL string) (*models.InfoResponse, bool) {
+	infoCacheMu.RLock()
+	entry, ok := infoCache[inputURL]
+	infoCacheMu.RUnlock()
+	if !ok || time.Now().After(entry.ExpiresAt) {
+		return nil, false
+	}
+	return entry.Info, true
+}
+
+func setCachedInfo(inputURL string, info *models.InfoResponse) {
+	now := time.Now()
+	infoCacheMu.Lock()
+	for k, v := range infoCache {
+		if now.After(v.ExpiresAt) {
+			delete(infoCache, k)
+		}
+	}
+	infoCache[inputURL] = cachedInfoEntry{
+		Info:      info,
+		ExpiresAt: now.Add(infoCacheTTL),
+	}
+	infoCacheMu.Unlock()
+}
+
 func newYTDLPCommand(ctx context.Context, args ...string) (*exec.Cmd, error) {
 	executable := strings.TrimSpace(os.Getenv("YTDLP_PATH"))
 	if executable == "" {
@@ -39,6 +79,10 @@ func newYTDLPCommand(ctx context.Context, args ...string) (*exec.Cmd, error) {
 	resolvedPath, err := exec.LookPath(executable)
 	if err != nil {
 		return nil, fmt.Errorf("yt-dlp tidak ditemukan: install yt-dlp atau set YTDLP_PATH ke lokasi executable")
+	}
+
+	if proxy := strings.TrimSpace(os.Getenv("YTDLP_PROXY")); proxy != "" {
+		args = append([]string{"--proxy", proxy}, args...)
 	}
 
 	return exec.CommandContext(ctx, resolvedPath, args...), nil
@@ -63,6 +107,9 @@ func getPlatformFromURL(inputURL string) string {
 }
 
 func ProcessGetInfo(ctx context.Context, inputURL string) (*models.InfoResponse, error) {
+	if cached, ok := getCachedInfo(inputURL); ok {
+		return cached, nil
+	}
 
 	platform := getPlatformFromURL(inputURL)
 	args := []string{"-J", "--no-playlist", "--no-warnings", "--force-ipv4", inputURL}
@@ -71,7 +118,8 @@ func ProcessGetInfo(ctx context.Context, inputURL string) (*models.InfoResponse,
 		return nil, fmt.Errorf("Maaf, untuk saat ini format tiktok berupa slide foto belum didukung")
 	}
 
-	if platform == "youtube" {
+	switch platform {
+	case "youtube":
 		cookiePath := utils.GetCookiePath("youtube")
 		var ytArgs []string
 		if cookiePath != "" {
@@ -79,7 +127,7 @@ func ProcessGetInfo(ctx context.Context, inputURL string) (*models.InfoResponse,
 		}
 		ytArgs = append(ytArgs, "--js-runtimes", "node")
 		args = append(ytArgs, args...)
-	} else if platform == "instagram" {
+	case "instagram":
 		cookiePath := utils.GetCookiePath("instagram")
 		if cookiePath != "" {
 			args = append([]string{"--cookies", cookiePath}, args...)
@@ -110,6 +158,10 @@ func ProcessGetInfo(ctx context.Context, inputURL string) (*models.InfoResponse,
 		Author:    raw.Uploader,
 		Duration:  fmt.Sprintf("%d detik", int(raw.Duration)),
 		Thumbnail: raw.Thumbnail,
+	}
+
+	if info.Title == "" || info.Author == "" || info.Thumbnail == "" {
+		enrichWithOEmbed(ctx, platform, inputURL, info)
 	}
 
 	for _, format := range raw.Formats {
@@ -143,7 +195,54 @@ func ProcessGetInfo(ctx context.Context, inputURL string) (*models.InfoResponse,
 		})
 	}
 
+	setCachedInfo(inputURL, info)
 	return info, nil
+}
+
+type oEmbedResponse struct {
+	Title        string `json:"title"`
+	AuthorName   string `json:"author_name"`
+	ThumbnailURL string `json:"thumbnail_url"`
+}
+
+func enrichWithOEmbed(ctx context.Context, platform, inputURL string, info *models.InfoResponse) {
+	var oembedURL string
+	switch platform {
+	case "youtube":
+		oembedURL = "https://www.youtube.com/oembed?format=json&url=" + url.QueryEscape(inputURL)
+	case "tiktok":
+		oembedURL = "https://www.tiktok.com/oembed?url=" + url.QueryEscape(inputURL)
+	default:
+		return
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, oembedURL, nil)
+	if err != nil {
+		return
+	}
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil || resp.StatusCode != http.StatusOK {
+		if resp != nil {
+			resp.Body.Close()
+		}
+		return
+	}
+	defer resp.Body.Close()
+
+	var data oEmbedResponse
+	if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
+		return
+	}
+	if info.Title == "" {
+		info.Title = data.Title
+	}
+	if info.Author == "" {
+		info.Author = data.AuthorName
+	}
+	if info.Thumbnail == "" {
+		info.Thumbnail = data.ThumbnailURL
+	}
 }
 
 func ProcessDownload(ctx context.Context, inputURL string, formatID string) (string, error) {
@@ -174,7 +273,8 @@ func ProcessDownload(ctx context.Context, inputURL string, formatID string) (str
 		"--downloader-args", "aria2c:-x 16 -s 16 -k 1M",
 		inputURL}
 
-	if platform == "youtube" {
+	switch platform {
+	case "youtube":
 		cookiePath := utils.GetCookiePath("youtube")
 		var ytArgs []string
 		if cookiePath != "" {
@@ -182,7 +282,7 @@ func ProcessDownload(ctx context.Context, inputURL string, formatID string) (str
 		}
 		ytArgs = append(ytArgs, "--js-runtimes", "node")
 		args = append(ytArgs, args...)
-	} else if platform == "instagram" {
+	case "instagram":
 		cookiePath := utils.GetCookiePath("instagram")
 		if cookiePath != "" {
 			args = append([]string{"--cookies", cookiePath}, args...)
@@ -204,44 +304,3 @@ func ProcessDownload(ctx context.Context, inputURL string, formatID string) (str
 	finalPath := strings.TrimSpace(out.String())
 	return finalPath, nil
 }
-
-// func GetDirecDownloadURL(ctx context.Context, inputURL string, formatID string) (string, error) {
-// 	args := []string{
-// 		"-f", formatID,
-// 		"--get-url",
-// 		"--no-warnings",
-// 		inputURL,
-// 	}
-
-// 	platform := getPlatformFromURL(inputURL)
-// 	if platform == "youtube" {
-// 		cookiePath := utils.GetCookiePath("youtube")
-// 		if cookiePath != "" {
-// 			args = append([]string{"--cookies", cookiePath}, args...)
-// 		}
-// 		args = append(args, "--js-runtimes", "node")
-// 	} else if platform == "instagram" {
-// 		cookiePath := utils.GetCookiePath("instagram")
-// 		if cookiePath != "" {
-// 			args = append([]string{"--cookies", cookiePath}, args...)
-// 		}
-// 	}
-// 	cmd := exec.CommandContext(ctx, "yt-dlp", args...)
-// 	var out bytes.Buffer
-// 	var stderr bytes.Buffer
-// 	cmd.Stdout = &out
-// 	cmd.Stderr = &stderr
-
-// 	if err := cmd.Run(); err != nil {
-// 		fmt.Printf("ERROR yt-dlp : %s\n", stderr.String())
-// 		return "", fmt.Errorf("Gagal mendapatkan Link : %v, log : %s", err, stderr.String())
-// 	}
-
-// 	urls := strings.Split(strings.TrimSpace(out.String()), "\n")
-// 	if len(urls) == 0 || urls[0] == "" {
-// 		return "", fmt.Errorf("Tidak mendapatkan direct URL")
-
-// 	}
-
-// 	return urls[0], nil
-// }
