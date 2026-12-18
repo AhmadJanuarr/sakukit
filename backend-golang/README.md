@@ -1,10 +1,10 @@
-# Toolkits-Backend-Server
+# Saku Kit Backend Server
 
-REST API backend untuk Toolkits — platform all-in-one yang menyediakan berbagai utilitas online seperti kompresi & konversi gambar, serta downloader media sosial. Dibangun menggunakan vanilla Golang (tanpa framework) untuk performa yang ringan dan cepat.
+REST API backend untuk SakuKit — platform all-in-one yang menyediakan berbagai utilitas online seperti kompresi & konversi gambar, serta downloader media sosial. Dibangun menggunakan vanilla Golang (tanpa framework) untuk performa yang ringan dan cepat.
 
 ## 🚀 Tech Stack
 
-- **Bahasa:** Go 1.22+
+- **Bahasa:** Go 1.25+
 - **HTTP Router:** net/http (Go standard library)
 - **Database:** Tidak digunakan (stateless service)
 - **Autentikasi:** Tidak digunakan
@@ -72,68 +72,13 @@ backend-golang/
 ├── go.sum
 ├── main.go
 └── README.md
-├── backend-golang/
-│   ├── .dockerignore
-│   ├── .env
-│   ├── .gitignore
-│   ├── CHANGELOG.md
-│   ├── Dockerfile
-│   ├── go.mod
-│   ├── go.sum
-│   ├── ig-cookies.txt
-│   ├── internal/
-│   │   ├── config/
-│   │   │   ├── config.go
-│   │   ├── handlers/
-│   │   │   ├── downloader_handler.go
-│   │   │   ├── image_handler.go
-│   │   │   ├── proxy_handler.go
-│   │   ├── jobs/
-│   │   │   ├── storage_cleanup.go
-│   │   ├── middlewares/
-│   │   │   ├── cors.go
-│   │   │   ├── logger.go
-│   │   │   ├── rate_limiter.go
-│   │   │   ├── timeout.go
-│   │   ├── models/
-│   │   │   ├── downloader_info.go
-│   │   ├── routes/
-│   │   │   ├── router.go
-│   │   ├── services/
-│   │   │   ├── downloader_service.go
-│   │   │   ├── image_service.go
-│   │   │   ├── storage_service.go
-│   │   ├── utils/
-│   │   │   ├── cache.go
-│   │   │   ├── cleanest.go
-│   │   │   ├── config.go
-│   │   │   ├── download_file.go
-│   │   │   ├── ensure_storage_dirs.go
-│   │   │   ├── get_cookie_path.go
-│   │   │   ├── image_utils.go
-│   │   │   ├── json_response.go
-│   │   │   ├── save_upload_file.go
-│   │   │   ├── validation_utils.go
-│   ├── main.go
-│   ├── package-lock.json
-│   ├── package.json
-│   ├── README.md
-│   ├── temp/
-│   │   ├── compressed/
-│   │   ├── downloads/
-│   │   ├── processed/
-│   │   ├── resized/
-│   │   ├── uploads/
-│   ├── youtube_cookies.txt
-│   ├── yt-dlp.exe
 ```
 
 ## ⚙️ Prasyarat
 
 Pastikan sudah terinstall:
 
-- [Go](https://go.dev/dl/) versi 1.22 atau lebih baru
-- PostgreSQL / MySQL
+- [Go](https://go.dev/dl/) versi 1.25 atau lebih baru
 - Docker (opsional, untuk menjalankan via container)
 - yt-dlp binary (digunakan untuk fitur downloader)
 
@@ -142,8 +87,8 @@ Pastikan sudah terinstall:
 1. Clone repository
 
    ```bash
-   git clone https://github.com/username/nama-repo.git
-   cd nama-repo/backend
+   git clone https://github.com/maddlabs-id/toolkits.git
+   cd toolkits/backend-golang
    ```
 
 2. Install dependencies
@@ -163,7 +108,7 @@ Pastikan sudah terinstall:
 4. Jalankan aplikasi
 
    ```bash
-   go run cmd/main.go
+   go run main.go
    ```
 
    Server akan berjalan di `http://localhost:8080`
@@ -196,6 +141,7 @@ docker run -p 8080:8080 --env-file .env toolkits-backend
 | `PROCESSED_DIR`          | Direktori penyimpanan hasil proses gambar        | `temp/processed`                                         |
 | `RESIZED_DIR`            | Direktori penyimpanan hasil resize gambar        | `temp/resized`                                           |
 | `YTDLP_PATH`             | Path menuju binary `yt-dlp`                      | `./yt-dlp.exe`                                           |
+| `YTDLP_PROXY`            | Proxy opsional untuk `yt-dlp`                    | `http://127.0.0.1:8080`                                  |
 
 > **Catatan:** Jangan pernah commit file `.env` yang berisi kredensial asli. Gunakan `.env.example` sebagai referensi dan pastikan `.env` sudah masuk `.gitignore`.
 
