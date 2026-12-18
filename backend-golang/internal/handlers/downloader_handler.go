@@ -2,11 +2,13 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log"
 	"mime"
 	"net/http"
+	"os"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -84,7 +86,14 @@ func streamMediaDirectly(ctx context.Context, w http.ResponseWriter, inputURL, f
 		"--postprocessor-args", "ffmpeg:-movflags frag_keyframe+empty_moov+default_base_moof",
 		inputURL,
 	}
-	cmd := exec.CommandContext(ctx, ".\\yt-dlp.exe", args...)
+	executable := strings.TrimSpace(os.Getenv("YTDLP_PATH"))
+	if executable == "" {
+		executable = "yt-dlp"
+	}
+	if proxy := strings.TrimSpace(os.Getenv("YTDLP_PROXY")); proxy != "" {
+		args = append([]string{"--proxy", proxy}, args...)
+	}
+	cmd := exec.CommandContext(ctx, executable, args...)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return fmt.Errorf("failed to create stdout pipe: %w", err)
@@ -144,10 +153,22 @@ func (h *DownloaderHandler) DownloaderGetInfo(w http.ResponseWriter, r *http.Req
 
 		info, err := services.ProcessGetInfo(r.Context(), inputURL)
 		if err != nil {
-			utils.JSONResponse(w, http.StatusInternalServerError, map[string]interface{}{
-				"status":  http.StatusInternalServerError,
-				"message": "Gagal mengambil informasi video, waktu tunggu melebihi batas 30 detik, silahkan coba lagi",
-				"error":   err.Error(),
+			statusCode := http.StatusInternalServerError
+			msg := "Gagal mengambil informasi video, silakan coba lagi"
+			errStr := err.Error()
+
+			if errors.Is(err, context.DeadlineExceeded) {
+				statusCode = http.StatusGatewayTimeout
+				msg = "Waktu tunggu melebihi batas, silakan coba lagi"
+			} else if strings.Contains(errStr, "Sign in to confirm") || strings.Contains(errStr, "Log in for access") {
+				statusCode = http.StatusTooManyRequests
+				msg = "Akses dibatasi oleh platform sumber. Pastikan proxy/cookies aktif atau coba lagi nanti"
+			}
+
+			utils.JSONResponse(w, statusCode, map[string]interface{}{
+				"status":  statusCode,
+				"message": msg,
+				"error":   errStr,
 			})
 			return
 		}
