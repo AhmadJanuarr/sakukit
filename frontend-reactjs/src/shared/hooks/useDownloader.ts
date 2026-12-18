@@ -20,8 +20,11 @@ export const useDownloader = () => {
       );
       return body.data.info;
     } catch (error) {
-      console.log(error);
-      toast.error("Gagal mengambil informasi. Silakan periksa koneksi atau coba beberapa saat lagi.");
+      const msg =
+        error instanceof Error && error.message
+          ? error.message
+          : "Gagal mengambil informasi. Silakan periksa koneksi atau coba beberapa saat lagi.";
+      toast.error(msg);
       return null;
     }
   };
