@@ -93,6 +93,17 @@ func streamMediaDirectly(ctx context.Context, w http.ResponseWriter, inputURL, f
 	if proxy := strings.TrimSpace(os.Getenv("YTDLP_PROXY")); proxy != "" {
 		args = append([]string{"--proxy", proxy}, args...)
 	}
+	lowerURL := strings.ToLower(inputURL)
+	if strings.Contains(lowerURL, "youtube.com") || strings.Contains(lowerURL, "youtu.be") {
+		if cookiePath := utils.GetCookiePath("youtube"); cookiePath != "" {
+			args = append([]string{"--cookies", cookiePath}, args...)
+		}
+		args = append([]string{"--js-runtimes", "deno"}, args...)
+	} else if strings.Contains(lowerURL, "instagram.com") {
+		if cookiePath := utils.GetCookiePath("instagram"); cookiePath != "" {
+			args = append([]string{"--cookies", cookiePath}, args...)
+		}
+	}
 	cmd := exec.CommandContext(ctx, executable, args...)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
