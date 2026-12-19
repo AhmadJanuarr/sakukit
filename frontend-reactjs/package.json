@@ -1,16 +1,16 @@
 {
-  "name": "Maddlabs Toolkits",
-  "description": "Maddlabs Toolkits adalah kumpulan alat untuk para kreator yang membantu mereka membuat dan mengelola konten mereka.",
-  "author": "Maddlabs",
+  "name": "Sakukit",
+  "description": "Sakukit adalah kumpulan alat untuk para kreator yang membantu mereka membuat dan mengelola konten mereka.",
+  "author": "Mad",
   "license": "MIT",
-  "homepage": "https://maddlabs.id",
+  "homepage": "https://sakukit.web.id",
   "repository": {
     "type": "git",
-    "url": "https://github.com/maddlabs-id/toolkits.git"
+    "url": "https://github.com/AhmadJanuarr/sakukit.git"
   },
   "version": "1.0.0",
   "keywords": [
-    "maddlabs",
+    "sakukit",
     "toolkits",
     "tools",
     "utilities",
