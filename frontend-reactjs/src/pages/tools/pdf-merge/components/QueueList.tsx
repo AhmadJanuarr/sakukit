@@ -1,7 +1,7 @@
 import { Button } from "@/shared/components/ui/Button";
 import { cn } from "@/shared/utils/class-names";
 import { FormatBytes } from "@/shared/utils/format-bytes";
-import { type DragEvent, useEffect, useRef, useState } from "react";
+import { type DragEvent, type TouchEvent, useEffect, useRef, useState } from "react";
 import { LuArrowDown, LuArrowUp, LuFileText, LuGripVertical, LuSearch, LuX } from "react-icons/lu";
 
 export interface QueueListProps {
@@ -117,8 +117,6 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
   const [draggedFile, setDraggedFile] = useState<File | null>(null);
   const [dropTarget, setDropTarget] = useState<File | null>(null);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
-  const [isPressing, setIsPressing] = useState(false);
-  const pressTimeout = useRef<number | null>(null);
 
   const totalBytes = files.reduce((total, file) => total + file.size, 0);
 
@@ -161,52 +159,41 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
     handleDragEnd();
   };
 
-  // Touch event handlers for mobile support
-  const handleTouchStart = (event: React.TouchEvent, file: File) => {
+  // Touch event handlers for mobile drag-and-drop on the grip handle
+  const handleTouchStart = (event: TouchEvent, file: File) => {
+    if (files.length <= 1) return;
     event.stopPropagation();
-    event.preventDefault();
-
-    setIsPressing(true);
-    if (pressTimeout.current !== null) {
-      clearTimeout(pressTimeout.current);
-    }
-
-    pressTimeout.current = window.setTimeout(() => {
-      setIsPressing(false);
-    }, 500);
+    setDraggedFile(file);
+    setDropTarget(null);
   };
 
-  const handleTouchMove = (event: React.TouchEvent, file: File) => {
+  const handleTouchMove = (event: TouchEvent) => {
     if (!draggedFile) return;
 
-    event.preventDefault();
+    const touch = event.touches[0];
+    if (!touch) return;
+
     event.stopPropagation();
 
-    if (pressTimeout.current !== null) {
-      clearTimeout(pressTimeout.current);
-      pressTimeout.current = null;
-    }
+    const elementUnderTouch = document.elementFromPoint(touch.clientX, touch.clientY);
+    const listItem = elementUnderTouch?.closest<HTMLLIElement>("[data-file-index]");
+    if (!listItem) return;
 
-    setDropTarget(file);
+    const targetIndex = Number(listItem.dataset.fileIndex);
+    const targetFile = files[targetIndex];
+    if (targetFile) {
+      setDropTarget(targetFile);
+    }
   };
 
-  const handleTouchEnd = (event: React.TouchEvent, targetFile: File) => {
+  const handleTouchEnd = (event: TouchEvent) => {
     if (!draggedFile) return;
 
-    event.preventDefault();
     event.stopPropagation();
 
-    if (pressTimeout.current !== null) {
-      clearTimeout(pressTimeout.current);
-      pressTimeout.current = null;
-    }
-
-    const touchEnd = event.changedTouches[0];
-    const swipeDistance = touchEnd.clientX - (event.targetTouches[0]?.clientX || touchEnd.clientX);
-
-    if (Math.abs(swipeDistance) > 30) {
+    if (dropTarget && dropTarget !== draggedFile) {
       const fromIndex = files.indexOf(draggedFile);
-      const toIndex = files.indexOf(targetFile);
+      const toIndex = files.indexOf(dropTarget);
 
       if (fromIndex !== -1 && toIndex !== -1) {
         onReorderFile(fromIndex, toIndex);
@@ -216,19 +203,9 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
     handleDragEnd();
   };
 
-  const handleTouchCancel = (event: React.TouchEvent, file: File) => {
+  const handleTouchCancel = () => {
     if (!draggedFile) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    if (pressTimeout.current !== null) {
-      clearTimeout(pressTimeout.current);
-      pressTimeout.current = null;
-    }
-
-    setDraggedFile(null);
-    setDropTarget(null);
+    handleDragEnd();
   };
 
   return (
@@ -244,12 +221,9 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
         {files.map((file, index) => (
           <li
             key={`${file.name}:${file.size}:${file.lastModified}`}
+            data-file-index={index}
             onDragOver={(event) => handleDragOver(event, file)}
             onDrop={(event) => handleDrop(event, file)}
-            onTouchStart={(event) => handleTouchStart(event, file)}
-            onTouchMove={(event) => handleTouchMove(event, file)}
-            onTouchEnd={(event) => handleTouchEnd(event, file)}
-            onTouchCancel={(event) => handleTouchCancel(event, file)}
             className={cn(
               QueueListItemClasses.base,
               draggedFile === file && QueueListItemClasses.draggedOpacity,
@@ -268,9 +242,13 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
               draggable={files.length > 1}
               onDragStart={(event) => handleDragStart(event, file)}
               onDragEnd={handleDragEnd}
+              onTouchStart={(event) => handleTouchStart(event, file)}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              onTouchCancel={handleTouchCancel}
               aria-label={`Tarik untuk mengurutkan ${file.name}`}
               title="Tarik untuk mengubah urutan; atau gunakan tombol panah"
-              className="text-ink-secondary hover:bg-base-accent hover:text-ink-accent focus-visible:outline-ink-accent flex size-11 shrink-0 cursor-grab items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing"
+              className="text-ink-secondary hover:bg-base-accent hover:text-ink-accent focus-visible:outline-ink-accent flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing"
             >
               <LuGripVertical aria-hidden="true" className="size-5" />
             </button>
@@ -289,7 +267,7 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
               />
             </button>
             <div className="min-w-0 flex-1">
-              <p className="text-ink-accent truncate text-sm font-semibold tracking-wide" title={file.name}>
+              <p className="text-ink-accent truncate text-xs font-semibold tracking-wide lg:text-sm" title={file.name}>
                 {file.name}
               </p>
               <p className="text-ink-secondary mt-1 text-xs">{FormatBytes(file.size)} </p>

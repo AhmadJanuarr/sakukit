@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/utils/class-names";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0  rounded-xl cursor-pointer items-center justify-center border border-transparent bg-clip-padding text-sm  whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150 outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4   active:translate-y-0.5",
+  "group/button inline-flex shrink-0 rounded-xl cursor-pointer items-center justify-center border border-transparent bg-clip-padding text-sm  whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150 outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4   active:translate-y-0.5",
   {
     variants: {
       variant: {
@@ -12,8 +12,8 @@ const buttonVariants = cva(
         outline:
           "border-line-strong bg-action-secondary hover:shadow-offset text-ink-primary hover:border-line-strong border hover:bg-action-secondary-hover hover:text-ink-accent aria-expanded:bg-base-accent shadow-press",
         secondary:
-          "bg-base-accent border  border-line-strong text-ink-accent shadow-press  hover:bg-action-secondary-hover",
-        ghost: "text-ink-secondary  hover:bg-action-secondary-hover ",
+          "bg-base-accent border border-line-strong text-ink-accent shadow-press hover:bg-action-secondary-hover",
+        ghost: "text-ink-secondary hover:bg-action-secondary-hover",
         destructive: "bg-ink-danger text-white hover:bg-ink-danger-hover shadow-press hover:shadow-offset",
         link: "text-ink-accent group decoration-line-strong hover:decoration-ink-accent underline hover:underline",
       },

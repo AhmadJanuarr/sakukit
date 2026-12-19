@@ -30,8 +30,8 @@ function ToolCard({ tool }: { tool: ListToolsProps }) {
         <span>{tool.category}</span>
         <span
           className={cn(
-            "bg-base-primary inline-flex items-center gap-1 rounded-xl px-1 py-1",
-            tool.isActive && "text-ink-primary",
+            "bg-base-accent inline-flex items-center gap-1 rounded-xl border border-transparent px-1 py-1",
+            tool.isActive && "text-ink-accent",
           )}
         >
           {!tool.isActive && <LuClock3 aria-hidden="true" className="size-3" />}

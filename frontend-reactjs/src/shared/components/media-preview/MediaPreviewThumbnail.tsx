@@ -21,7 +21,7 @@ export const MediaPreviewThumbnail = ({
 
   return (
     <div className="b flex w-full shrink-0 items-start sm:w-auto md:max-w-2xl" {...props}>
-      <div className="border-line-strong shadow-card relative flex aspect-auto w-full items-center justify-center overflow-hidden rounded-xl border bg-black/5 md:max-w-xl dark:bg-white/5">
+      <div className="border-line-strong shadow-card relative flex  w-full items-center justify-center overflow-hidden rounded-xl border bg-black/5 md:max-w-xl dark:bg-white/5">
         {imageSrc ? (
           <img src={imageSrc} alt={alt} className="size-1/2" referrerPolicy={referrerPolicy} />
         ) : (
