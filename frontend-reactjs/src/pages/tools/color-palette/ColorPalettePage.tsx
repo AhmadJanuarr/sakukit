@@ -7,7 +7,7 @@ import { PaletteSwatchGrid } from "./components/PaletteSwatchGrid";
 import { PaletteTemplates } from "./components/PaletteTemplates";
 import { useColorPalette } from "./hooks/useColorPalette";
 
-export default function ColorPalette() {
+export default function ColorPalettePage() {
   const { state, actions } = useColorPalette();
 
   return (
@@ -40,10 +40,7 @@ export default function ColorPalette() {
             }}
           />
 
-          <PaletteSwatchGrid
-            swatches={state.swatches}
-            onCopyHex={(hex) => actions.copyText(`HEX ${hex}`, hex)}
-          />
+          <PaletteSwatchGrid swatches={state.swatches} onCopyHex={(hex) => actions.copyText(`HEX ${hex}`, hex)} />
         </PaletteCard>
 
         <div className="mt-auto pt-6">

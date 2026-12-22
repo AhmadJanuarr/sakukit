@@ -1,8 +1,6 @@
-# Stage 1: Build TypeScript
 FROM node:24-alpine AS builder
 
 WORKDIR /app
-
 COPY package*.json ./
 RUN npm ci
 
@@ -10,7 +8,6 @@ COPY tsconfig.json main.ts ./
 COPY src ./src
 RUN npm run build
 
-# Stage 2: Runtime
 FROM node:24-alpine
 
 WORKDIR /app

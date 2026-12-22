@@ -1,4 +1,4 @@
-import { LuShieldCheck } from "react-icons/lu";
+import { LuLogIn, LuShieldCheck } from "react-icons/lu";
 import { SIDEBAR_ITEMS } from "./navigation-items";
 import { SidebarLink } from "./SidebarLink";
 
@@ -40,6 +40,16 @@ export const SidebarFooter = ({ isCollapsed, onNavigate }: SidebarFooterProps) =
               />
             </li>
           ))}
+          <li>
+            <SidebarLink
+              to="/login"
+              label="Masuk"
+              isCollapsed={Boolean(isCollapsed)}
+              icon={LuLogIn}
+              isAvailable
+              onNavigate={onNavigate}
+            />
+          </li>
         </ul>
       </div>
     </div>

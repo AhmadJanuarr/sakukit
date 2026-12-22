@@ -1,6 +1,15 @@
 import { IconType } from "react-icons";
 import { FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa6";
-import { LuFile, LuFileCog, LuFileText, LuImage, LuLink, LuLock, LuPalette, LuQrCode, LuType } from "react-icons/lu";
+import {
+  LuFile,
+  LuFileCog,
+  LuFileSpreadsheet,
+  LuFileText,
+  LuImage,
+  LuPalette,
+  LuPresentation,
+  LuQrCode,
+} from "react-icons/lu";
 
 export type ColorPalette = {
   bg: string;
@@ -55,7 +64,7 @@ export const TOOLS_CATALOG: ListToolsProps[] = [
     releaseDate: "2026-01-24",
     isActive: true,
     icon: FaTiktok,
-    palette: { bg: "#E6F8F8", icon: "#00A8A8" },
+    palette: { bg: "#F1F5F9", icon: "#0F172A" },
   },
   {
     id: 3,
@@ -237,9 +246,9 @@ export const TOOLS_CATALOG: ListToolsProps[] = [
     category: "Konversi",
     description: "Konversi PDF ke dokumen Word dengan hasil dan kualitas terbaik.",
     href: "/tools/pdf-to-word",
-    isActive: false,
+    isActive: true,
     icon: LuFileText,
-    palette: { bg: "#FEF7E0", icon: "#EA8600" },
+    palette: { bg: "#E8F0FE", icon: "#1A73E8" },
   },
   {
     id: 27,
@@ -247,9 +256,9 @@ export const TOOLS_CATALOG: ListToolsProps[] = [
     category: "Konversi",
     description: "Konversi PDF ke dokumen Excel dengan hasil dan kualitas terbaik.",
     href: "/tools/pdf-to-excel",
-    isActive: false,
-    icon: LuFileText,
-    palette: { bg: "#6f7ef3", icon: "#f1b86d" },
+    isActive: true,
+    icon: LuFileSpreadsheet,
+    palette: { bg: "#E6F4EA", icon: "#137333" },
   },
   {
     id: 28,
@@ -257,9 +266,9 @@ export const TOOLS_CATALOG: ListToolsProps[] = [
     category: "Konversi",
     description: "Konversi PDF ke dokumen PowerPoint dengan hasil dan kualitas terbaik.",
     href: "/tools/pdf-to-powerpoint",
-    isActive: false,
-    icon: LuFileText,
-    palette: { bg: "#dbf36f", icon: "#6d81f1" },
+    isActive: true,
+    icon: LuPresentation,
+    palette: { bg: "#FEEFE3", icon: "#D9531E" },
   },
   {
     id: 29,
@@ -267,9 +276,9 @@ export const TOOLS_CATALOG: ListToolsProps[] = [
     category: "Konversi",
     description: "Konversi dokumen Word ke PDF dengan hasil dan kualitas terbaik.",
     href: "/tools/word-to-pdf",
-    isActive: false,
+    isActive: true,
     icon: LuFileText,
-    palette: { bg: "#f36f6f", icon: "#6d81f1" },
+    palette: { bg: "#E8F0FE", icon: "#1A73E8" },
   },
   {
     id: 30,
@@ -277,8 +286,8 @@ export const TOOLS_CATALOG: ListToolsProps[] = [
     category: "Konversi",
     description: "Konversi dokumen Excel ke PDF dengan hasil dan kualitas terbaik.",
     href: "/tools/excel-to-pdf",
-    isActive: false,
-    icon: LuFileText,
-    palette: { bg: "#f3c96f", icon: "#6df183" },
+    isActive: true,
+    icon: LuFileSpreadsheet,
+    palette: { bg: "#E6F4EA", icon: "#137333" },
   },
 ];

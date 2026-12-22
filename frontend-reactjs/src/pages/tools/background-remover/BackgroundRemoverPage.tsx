@@ -8,7 +8,7 @@ import { BackgroundRemoverCard } from "./components/BackgroundRemoverCard";
 import { useBackgroundRemover } from "./hooks/useBackgroundRemover";
 import { useUnsavedChangesWarning } from "@/shared/hooks/useUnsavedChangesWarning";
 
-export default function BackgroundRemover() {
+export default function BackgroundRemoverPage() {
   const { state, actions } = useBackgroundRemover();
   const { file, originalUrl, resultUrl, resultBlob, status, progress, stageText } = state;
 

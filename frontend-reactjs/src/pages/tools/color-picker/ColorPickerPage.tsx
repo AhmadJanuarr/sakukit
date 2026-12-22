@@ -7,7 +7,7 @@ import { ColorPreviewPanel } from "./components/ColorPreviewPanel";
 import { ColorSliders } from "./components/ColorSliders";
 import { useColorPicker } from "./hooks/useColorPicker";
 
-export default function ColorPicker() {
+export default function ColorPickerPage() {
   const { state, actions } = useColorPicker();
 
   return (
@@ -16,13 +16,7 @@ export default function ColorPicker() {
         <ColorPickerCard
           title="Pemilih Warna"
           subtitle="Pilih warna, ubah format HEX / RGB / HSL, dan salin dengan satu klik."
-          footer={
-            <ColorPaletteHistory
-              colors={state.history}
-              activeHex={state.hex}
-              onSelect={actions.setHex}
-            />
-          }
+          footer={<ColorPaletteHistory colors={state.history} activeHex={state.hex} onSelect={actions.setHex} />}
         >
           <ColorPreviewPanel
             hex={state.hex}

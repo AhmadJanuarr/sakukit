@@ -1,11 +1,11 @@
-import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
-import { Toaster } from "sonner";
 import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import AboutPage from "./pages/about/AboutPage";
 import ChangelogPage from "./pages/changelog/ChangelogPage";
 import PrivacyPage from "./pages/privacy/PrivacyPage";
 import AllTools from "./pages/tools/AllToolsPage";
+import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
+import { Toaster } from "sonner";
 import { RootLayout } from "./shared/components/layouts/RootLayout";
 import { GlobalModal } from "./shared/components/ui/GlobalModal";
 
@@ -105,99 +105,142 @@ const router = createBrowserRouter([
               {
                 path: "pdf-page-number",
                 lazy: async () => {
-                  const { default: PdfPageNumber } = await import("./pages/tools/pdf-page-number/PdfPageNumber");
-                  return { Component: PdfPageNumber };
+                  const { default: PdfPageNumberPage } =
+                    await import("./pages/tools/pdf-page-number/PdfPageNumberPage");
+                  return { Component: PdfPageNumberPage };
                 },
                 handle: { title: "PDF Page Number" },
               },
               {
                 path: "pdf-sign",
                 lazy: async () => {
-                  const { default: PdfSign } = await import("./pages/tools/pdf-sign/PdfSign");
-                  return { Component: PdfSign };
+                  const { default: PdfSignPage } = await import("./pages/tools/pdf-sign/PdfSignPage");
+                  return { Component: PdfSignPage };
                 },
                 handle: { title: "Tanda Tangan PDF" },
               },
               {
                 path: "background-remover",
                 lazy: async () => {
-                  const { default: BackgroundRemover } =
-                    await import("./pages/tools/background-remover/BackgroundRemover");
-                  return { Component: BackgroundRemover };
+                  const { default: BackgroundRemoverPage } =
+                    await import("./pages/tools/background-remover/BackgroundRemoverPage");
+                  return { Component: BackgroundRemoverPage };
                 },
                 handle: { title: "Hapus Background" },
               },
               {
                 path: "image-to-pdf",
                 lazy: async () => {
-                  const { default: ImageToPdf } = await import("./pages/tools/image-to-pdf/ImageToPdf");
-                  return { Component: ImageToPdf };
+                  const { default: ImageToPdfPage } = await import("./pages/tools/image-to-pdf/ImageToPdfPage");
+                  return { Component: ImageToPdfPage };
                 },
                 handle: { title: "Image to PDF" },
               },
               {
                 path: "pdf-watermark",
                 lazy: async () => {
-                  const { default: PdfWatermark } = await import("./pages/tools/pdf-watermark/PdfWatermark");
-                  return { Component: PdfWatermark };
+                  const { default: PdfWatermarkPage } = await import("./pages/tools/pdf-watermark/PdfWatermarkPage");
+                  return { Component: PdfWatermarkPage };
                 },
                 handle: { title: "Watermark PDF" },
               },
               {
                 path: "color-picker",
                 lazy: async () => {
-                  const { default: ColorPicker } = await import("./pages/tools/color-picker/ColorPicker");
-                  return { Component: ColorPicker };
+                  const { default: ColorPickerPage } = await import("./pages/tools/color-picker/ColorPickerPage");
+                  return { Component: ColorPickerPage };
                 },
                 handle: { title: "Pemilih Warna" },
               },
               {
                 path: "color-palette",
                 lazy: async () => {
-                  const { default: ColorPalette } = await import("./pages/tools/color-palette/ColorPalette");
-                  return { Component: ColorPalette };
+                  const { default: ColorPalettePage } = await import("./pages/tools/color-palette/ColorPalettePage");
+                  return { Component: ColorPalettePage };
                 },
                 handle: { title: "Generator Palet Warna" },
               },
               {
                 path: "qr-code-generator",
                 lazy: async () => {
-                  const { default: QrGenerator } = await import("./pages/tools/qr-generator/QrGenerator");
-                  return { Component: QrGenerator };
+                  const { default: QrGeneratorPage } = await import("./pages/tools/qr-generator/QrGeneratorPage");
+                  return { Component: QrGeneratorPage };
                 },
                 handle: { title: "Pembuat Kode QR" },
               },
               {
                 path: "pdf-compress",
                 lazy: async () => {
-                  const { default: PdfCompress } = await import("./pages/tools/pdf-compress/PdfCompress");
-                  return { Component: PdfCompress };
+                  const { default: PdfCompressPage } = await import("./pages/tools/pdf-compress/PdfCompressPage");
+                  return { Component: PdfCompressPage };
                 },
                 handle: { title: "Kompres PDF" },
               },
               {
                 path: "pdf-split",
                 lazy: async () => {
-                  const { default: PdfSplit } = await import("./pages/tools/pdf-split/PdfSplit");
-                  return { Component: PdfSplit };
+                  const { default: PdfSplitPage } = await import("./pages/tools/pdf-split/PdfSplitPage");
+                  return { Component: PdfSplitPage };
                 },
                 handle: { title: "Pisah PDF" },
               },
               {
                 path: "pdf-to-image",
                 lazy: async () => {
-                  const { default: PdfToImage } = await import("./pages/tools/pdf-to-image/PdfToImage");
-                  return { Component: PdfToImage };
+                  const { default: PdfToImagePage } = await import("./pages/tools/pdf-to-image/PdfToImagePage");
+                  return { Component: PdfToImagePage };
                 },
                 handle: { title: "PDF to Image" },
               },
               {
                 path: "pdf-signature",
                 lazy: async () => {
-                  const { default: PdfSign } = await import("./pages/tools/pdf-sign/PdfSign");
-                  return { Component: PdfSign };
+                  const { default: PdfSignPage } = await import("./pages/tools/pdf-sign/PdfSignPage");
+                  return { Component: PdfSignPage };
                 },
                 handle: { title: "Tanda Tangan PDF" },
+              },
+              {
+                path: "pdf-to-word",
+                lazy: async () => {
+                  const { default: PdfToWordPage } = await import("./pages/tools/pdf-to-word/PdfToWordPage");
+                  return { Component: PdfToWordPage };
+                },
+                handle: { title: "PDF ke Word" },
+              },
+              {
+                path: "pdf-to-excel",
+                lazy: async () => {
+                  const { default: PdfToExcelPage } = await import("./pages/tools/pdf-to-excel/PdfToExcelPage");
+                  return { Component: PdfToExcelPage };
+                },
+                handle: { title: "PDF ke Excel" },
+              },
+              {
+                path: "pdf-to-powerpoint",
+                lazy: async () => {
+                  const { default: PdfToPowerPointPage } = await import(
+                    "./pages/tools/pdf-to-powerpoint/PdfToPowerPointPage"
+                  );
+                  return { Component: PdfToPowerPointPage };
+                },
+                handle: { title: "PDF ke PowerPoint" },
+              },
+              {
+                path: "word-to-pdf",
+                lazy: async () => {
+                  const { default: WordToPdfPage } = await import("./pages/tools/word-to-pdf/WordToPdfPage");
+                  return { Component: WordToPdfPage };
+                },
+                handle: { title: "Word ke PDF" },
+              },
+              {
+                path: "excel-to-pdf",
+                lazy: async () => {
+                  const { default: ExcelToPdfPage } = await import("./pages/tools/excel-to-pdf/ExcelToPdfPage");
+                  return { Component: ExcelToPdfPage };
+                },
+                handle: { title: "Excel ke PDF" },
               },
             ],
           },
@@ -205,6 +248,22 @@ const router = createBrowserRouter([
         ],
       },
     ],
+  },
+  {
+    path: "/login",
+    lazy: async () => {
+      const { default: LoginPage } = await import("./pages/auth/LoginPage");
+      return { Component: LoginPage };
+    },
+    handle: { title: "Masuk" },
+  },
+  {
+    path: "/register",
+    lazy: async () => {
+      const { default: RegisterPage } = await import("./pages/auth/RegisterPage");
+      return { Component: RegisterPage };
+    },
+    handle: { title: "Daftar" },
   },
 ]);
 export default function App() {

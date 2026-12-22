@@ -11,7 +11,7 @@ import { WatermarkPreview } from "./components/WatermarkPreview";
 import { usePdfWatermark } from "./hooks/usePdfWatermark";
 import { useUnsavedChangesWarning } from "@/shared/hooks/useUnsavedChangesWarning";
 
-export default function PdfWatermark() {
+export default function PdfWatermarkPage() {
   const { state, actions } = usePdfWatermark();
   const { file, config, outputName, isProcessing } = state;
 

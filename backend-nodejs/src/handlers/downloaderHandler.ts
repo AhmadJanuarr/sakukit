@@ -13,11 +13,9 @@ function isSafeExtension(ext: string): boolean {
   return /^[a-z0-9]{1,10}$/.test(ext);
 }
 
-export class DownloaderHandler {
-  constructor(private readonly limiter: ConcurrencyLimiter) {}
-
-  downloaderGetInfo = async (req: Request, res: Response): Promise<void> => {
-    const release = this.limiter.tryAcquire();
+export function createDownloaderHandler(limiter: ConcurrencyLimiter) {
+  const downloaderGetInfo = async (req: Request, res: Response): Promise<void> => {
+    const release = limiter.tryAcquire();
     if (!release) {
       sendJson(res, 503, { status: 503, message: "Server sibuk, coba lagi sebentar" });
       return;
@@ -72,8 +70,8 @@ export class DownloaderHandler {
     }
   };
 
-  downloader = (req: Request, res: Response): void => {
-    const release = this.limiter.tryAcquire();
+  const downloader = (req: Request, res: Response): void => {
+    const release = limiter.tryAcquire();
     if (!release) {
       sendJson(res, 503, { status: 503, message: "Server sibuk, coba lagi sebentar" });
       return;
@@ -160,5 +158,10 @@ export class DownloaderHandler {
       }
       release();
     });
+  };
+
+  return {
+    downloaderGetInfo,
+    downloader,
   };
 }

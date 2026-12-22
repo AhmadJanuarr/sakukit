@@ -56,8 +56,8 @@ const PdfPreviewDialog = ({ file, onClose }: PdfPreviewDialogProps) => {
 };
 
 const QueueListItemClasses = {
-  base: "flex flex-wrap items-center gap-3 px-4 py-3 transition-colors sm:flex-nowrap",
-  draggedOpacity: "opacity-50",
+  base: "flex flex-wrap items-center gap-3 px-4 py-3 transition-all sm:flex-nowrap",
+  draggedOpacity: "bg-base-accent/70 relative z-10 scale-[1.01] opacity-80 shadow-md",
   dropTargetBg: "bg-base-accent ring-ink-accent ring-2 ring-inset",
 };
 
@@ -124,6 +124,11 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
     event.stopPropagation();
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData("text/plain", file.name);
+    const rowElement = event.currentTarget as HTMLElement;
+    if (event.dataTransfer.setDragImage) {
+      const rect = rowElement.getBoundingClientRect();
+      event.dataTransfer.setDragImage(rowElement, event.clientX - rect.left, event.clientY - rect.top);
+    }
     setDraggedFile(file);
     setDropTarget(null);
   };
@@ -159,9 +164,10 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
     handleDragEnd();
   };
 
-  // Touch event handlers for mobile drag-and-drop on the grip handle
+  // Touch event handlers for mobile drag-and-drop on the row
   const handleTouchStart = (event: TouchEvent, file: File) => {
     if (files.length <= 1) return;
+    if ((event.target as HTMLElement).closest("button:not([data-drag-handle])")) return;
     event.stopPropagation();
     setDraggedFile(file);
     setDropTarget(null);
@@ -222,10 +228,18 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
           <li
             key={`${file.name}:${file.size}:${file.lastModified}`}
             data-file-index={index}
+            draggable={files.length > 1}
+            onDragStart={(event) => handleDragStart(event, file)}
+            onDragEnd={handleDragEnd}
             onDragOver={(event) => handleDragOver(event, file)}
             onDrop={(event) => handleDrop(event, file)}
+            onTouchStart={(event) => handleTouchStart(event, file)}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchCancel}
             className={cn(
               QueueListItemClasses.base,
+              files.length > 1 && "cursor-grab touch-none select-none active:cursor-grabbing",
               draggedFile === file && QueueListItemClasses.draggedOpacity,
               dropTarget === file && draggedFile !== file && QueueListItemClasses.dropTargetBg,
             )}
@@ -239,13 +253,7 @@ export const QueueList = ({ files, onReorderFile, onMoveFile, onRemoveFile }: Qu
 
             <button
               type="button"
-              draggable={files.length > 1}
-              onDragStart={(event) => handleDragStart(event, file)}
-              onDragEnd={handleDragEnd}
-              onTouchStart={(event) => handleTouchStart(event, file)}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-              onTouchCancel={handleTouchCancel}
+              data-drag-handle
               aria-label={`Tarik untuk mengurutkan ${file.name}`}
               title="Tarik untuk mengubah urutan; atau gunakan tombol panah"
               className="text-ink-secondary hover:bg-base-accent hover:text-ink-accent focus-visible:outline-ink-accent flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing"

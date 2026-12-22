@@ -11,5 +11,5 @@ export const getRecommendedTools = (currentPath: string) => {
 
   return TOOLS_CATALOG.filter(
     (tool) => tool.category === currentTool.category && tool.href !== currentPath && tool.isActive && tool.href,
-  ).slice(0, 3);
+  ).slice(0, 4);
 };

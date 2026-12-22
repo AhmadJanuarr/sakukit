@@ -23,7 +23,7 @@ async function cleanDirectory(dir: string, maxAgeMs: number): Promise<void> {
         await fs.rm(fullPath, { force: true });
       }
     } catch {
-      // Abaikan error file yang sudah terhapus
+      console.error(`Failed to clean up file: ${fullPath}`);
     }
   }
 }

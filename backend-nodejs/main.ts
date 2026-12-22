@@ -10,7 +10,7 @@ import { createRateLimiterMiddleware } from "./src/middlewares/rateLimiter.js";
 import { createTimeoutMiddleware } from "./src/middlewares/timeout.js";
 import { createRouter } from "./src/routes/router.js";
 import { ensureStorageDirs } from "./src/utils/storage.js";
-
+import cookieParser from "cookie-parser"
 dotenv.config();
 
 async function writeCookiesFromEnv(): Promise<void> {
@@ -53,6 +53,7 @@ async function bootstrap(): Promise<void> {
   );
 
   const app = express();
+  app.use(cookieParser())
   app.use(loggerMiddleware);
   app.use(createCorsMiddleware(cfg));
   app.use(createRateLimiterMiddleware(cfg));

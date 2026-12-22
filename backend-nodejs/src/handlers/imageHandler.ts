@@ -10,14 +10,9 @@ import type { ConcurrencyLimiter } from "../utils/concurrency.js";
 import { sendDownloadFile, sendJson } from "../utils/response.js";
 import { validateImageFile } from "../utils/validation.js";
 
-export class ImageHandler {
-  constructor(
-    private readonly cfg: AppConfig,
-    private readonly limiter: ConcurrencyLimiter,
-  ) {}
-
-  convertImage = async (req: Request, res: Response): Promise<void> => {
-    const release = this.limiter.tryAcquire();
+export function createImageHandler(cfg: AppConfig, limiter: ConcurrencyLimiter) {
+  const convertImage = async (req: Request, res: Response): Promise<void> => {
+    const release = limiter.tryAcquire();
     if (!release) {
       if (req.file?.path) await fs.rm(req.file.path, { force: true }).catch(() => undefined);
       sendJson(res, 503, { status: 503, message: "Server sibuk, coba lagi sebentar" });
@@ -27,7 +22,7 @@ export class ImageHandler {
     const uploadedPath = req.file?.path;
     try {
       const targetFormat = String(req.body?.format ?? "").trim().toLowerCase();
-      if (!targetFormat || !this.cfg.image.allowedFormats.includes(targetFormat)) {
+      if (!targetFormat || !cfg.image.allowedFormats.includes(targetFormat)) {
         sendJson(res, 400, {
           status: 400,
           message: "Format target tidak valid atau tidak didukung (gunakan: jpg, jpeg, png, webp)",
@@ -41,7 +36,7 @@ export class ImageHandler {
       }
 
       await validateImageFile(uploadedPath);
-      const resultPath = await processImageConversion(this.cfg, uploadedPath, targetFormat);
+      const resultPath = await processImageConversion(cfg, uploadedPath, targetFormat);
       await fs.rm(uploadedPath, { force: true }).catch(() => undefined);
 
       sendDownloadFile(res, resultPath, { cleanupPaths: [resultPath] });
@@ -59,8 +54,8 @@ export class ImageHandler {
     }
   };
 
-  compressImage = async (req: Request, res: Response): Promise<void> => {
-    const release = this.limiter.tryAcquire();
+  const compressImage = async (req: Request, res: Response): Promise<void> => {
+    const release = limiter.tryAcquire();
     if (!release) {
       if (req.file?.path) await fs.rm(req.file.path, { force: true }).catch(() => undefined);
       sendJson(res, 503, { status: 503, message: "Server sibuk, coba lagi sebentar" });
@@ -76,23 +71,23 @@ export class ImageHandler {
 
       await validateImageFile(uploadedPath);
 
-      const rawQuality = String(req.body?.quality ?? "").trim() || String(this.cfg.image.defaultQuality);
+      const rawQuality = String(req.body?.quality ?? "").trim() || String(cfg.image.defaultQuality);
       const quality = Number.parseInt(rawQuality, 10);
       if (Number.isNaN(quality)) {
         sendJson(res, 400, { status: 400, message: "Quality harus berupa angka" });
         return;
       }
 
-      if (quality < this.cfg.image.minQuality || quality > this.cfg.image.maxQuality) {
+      if (quality < cfg.image.minQuality || quality > cfg.image.maxQuality) {
         sendJson(res, 400, {
           status: 400,
-          message: `Quality harus antara ${this.cfg.image.minQuality} dan ${this.cfg.image.maxQuality}`,
+          message: `Quality harus antara ${cfg.image.minQuality} dan ${cfg.image.maxQuality}`,
         });
         return;
       }
 
       const { outputPath, usedOriginal } = await processImageCompression(
-        this.cfg,
+        cfg,
         uploadedPath,
         quality,
       );
@@ -116,8 +111,8 @@ export class ImageHandler {
     }
   };
 
-  resizeImage = async (req: Request, res: Response): Promise<void> => {
-    const release = this.limiter.tryAcquire();
+  const resizeImage = async (req: Request, res: Response): Promise<void> => {
+    const release = limiter.tryAcquire();
     if (!release) {
       if (req.file?.path) await fs.rm(req.file.path, { force: true }).catch(() => undefined);
       sendJson(res, 503, { status: 503, message: "Server sibuk, coba lagi sebentar" });
@@ -140,15 +135,15 @@ export class ImageHandler {
         return;
       }
 
-      if (width > this.cfg.image.maxDimension || height > this.cfg.image.maxDimension) {
+      if (width > cfg.image.maxDimension || height > cfg.image.maxDimension) {
         sendJson(res, 400, {
           status: 400,
-          message: `Width dan Height maksimal ${this.cfg.image.maxDimension} px`,
+          message: `Width dan Height maksimal ${cfg.image.maxDimension} px`,
         });
         return;
       }
 
-      const resultPath = await processImageResize(this.cfg, uploadedPath, width, height);
+      const resultPath = await processImageResize(cfg, uploadedPath, width, height);
       await fs.rm(uploadedPath, { force: true }).catch(() => undefined);
 
       sendDownloadFile(res, resultPath, { cleanupPaths: [resultPath] });
@@ -164,5 +159,11 @@ export class ImageHandler {
     } finally {
       release();
     }
+  };
+
+  return {
+    convertImage,
+    compressImage,
+    resizeImage,
   };
 }

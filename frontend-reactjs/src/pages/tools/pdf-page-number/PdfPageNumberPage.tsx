@@ -11,7 +11,7 @@ import { PageNumberPreview } from "./components/PageNumberPreview";
 import { usePdfPageNumber } from "./hooks/usePdfPageNumber";
 import { useUnsavedChangesWarning } from "@/shared/hooks/useUnsavedChangesWarning";
 
-export default function PdfPageNumber() {
+export default function PdfPageNumberPage() {
   const { state, actions } = usePdfPageNumber();
   const { file, config, outputName, isProcessing } = state;
 

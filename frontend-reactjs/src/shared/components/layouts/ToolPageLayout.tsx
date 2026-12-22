@@ -36,9 +36,9 @@ export const ToolPageLayout = ({ children }: ToolPageLayoutProps) => {
           />
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <IconBox icon={ToolIcon} palette={tool.palette} />
-            <div className="min-w-0 space-y-0.5">
+            <div className="min-w-0 space-y-1">
               <h1 className="text-ink-primary text-lg lg:text-2xl">{tool.title}</h1>
-              {tool.description && <p className="truncate text-xs xl:text-sm">{tool.description}</p>}
+              {tool.description && <p className="truncate text-xs">{tool.description}</p>}
             </div>
           </div>
         </header>

@@ -1,5 +1,6 @@
 import { cn } from "@/shared/utils/class-names";
 import type { PageSizeOption } from "../types";
+import { Button } from "@/shared/components/ui/Button";
 
 const PAGE_SIZE_OPTIONS: { value: PageSizeOption; label: string }[] = [
   { value: "a4", label: "A4 (Proporsional)" },
@@ -68,17 +69,12 @@ export function ImageToPdfControlBar({
             value={outputName}
             disabled={isProcessing}
             onChange={(event) => onOutputNameChange(event.target.value)}
-            className="min-w-0 flex-1 rounded border px-3 py-1.5 text-sm disabled:opacity-50"
+            className="border-line-light min-w-0 flex-1 rounded border px-3 py-1.5 text-sm disabled:opacity-50"
           />
         </label>
-        <button
-          type="button"
-          onClick={onConvert}
-          disabled={isProcessing || !canConvert}
-          className="cursor-pointer rounded bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isProcessing ? "Memproses…" : "Buat PDF"}
-        </button>
+        <Button type="button" variant="default" size="sm" onClick={onConvert} disabled={isProcessing || !canConvert}>
+          {isProcessing ? "Memproses…" : "Jalankan Konversi"}
+        </Button>
       </div>
     </div>
   );

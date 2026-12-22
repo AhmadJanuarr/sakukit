@@ -4,7 +4,7 @@ Platform utilitas digital all-in-one yang menyediakan berbagai alat produktivita
 
 Proyek ini terdiri dari dua bagian utama dalam satu repositori:
 
-- **[backend-golang](./backend-golang/README.md)** — REST API backend berbasis Go (`net/http` standard library) untuk pemrosesan gambar sisi server, proxy gambar, dan pengunduhan media via `yt-dlp`.
+- **[backend-nodejs](./backend-nodejs/README.md)** — REST API backend berbasis Node.js (Express + TypeScript) untuk pemrosesan gambar sisi server, konversi dokumen (LibreOffice & Python), proxy gambar, dan pengunduhan media via `yt-dlp`.
 - **[frontend-reactjs](./frontend-reactjs/README.md)** — Aplikasi web SPA berbasis React, TypeScript, Vite, dan Tailwind CSS dengan pemrosesan sisi klien (PDF, background removal, QR, warna) serta integrasi ke backend API.
 
 ---
@@ -44,7 +44,7 @@ Proyek ini terdiri dari dua bagian utama dalam satu repositori:
 | Layer | Teknologi |
 | --- | --- |
 | **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS v4, shadcn/ui, Zustand, React Router 7 |
-| **Backend** | Go 1.25+ (`net/http`), `disintegration/imaging`, `chai2010/webp`, `yt-dlp` |
+| **Backend** | Node.js 24+, Express 5, TypeScript, `sharp`, `yt-dlp`, LibreOffice, Python 3 |
 | **Client-side Processing** | `pdf-lib`, `pdfjs-dist`, `@imgly/background-removal`, `qrcode`, `jszip` |
 | **Deployment** | Docker (Backend), Vercel (Frontend) |
 
@@ -54,12 +54,15 @@ Proyek ini terdiri dari dua bagian utama dalam satu repositori:
 
 ```text
 toolkits/
-├── backend-golang/          # REST API Backend (Go)
-│   ├── internal/            # Config, handlers, middlewares, routes, services, utils
-│   ├── temp/                # Direktori file sementara (uploads, processed, downloads, dll.)
+├── backend-nodejs/          # REST API Backend (Node.js + Express + TypeScript)
+│   ├── scripts/             # Helper Python untuk konversi PDF -> Word/PPT/Excel
+│   ├── src/                 # Config, handlers, jobs, middlewares, models, routes, services, utils
+│   ├── temp/                # Direktori file sementara (uploads, processed, documents, downloads, dll.)
 │   ├── Dockerfile
-│   ├── go.mod
-│   ├── main.go
+│   ├── main.ts
+│   ├── package.json
+│   ├── requirements.txt
+│   ├── tsconfig.json
 │   └── README.md            # Dokumentasi lengkap backend
 ├── frontend-reactjs/        # Frontend Web App (React + Vite + TypeScript)
 │   ├── public/              # Aset statis
@@ -79,9 +82,9 @@ toolkits/
 
 Pastikan perangkat Anda sudah terpasang:
 
-- **Go** versi `1.25` atau lebih baru
-- **Node.js** versi `18+` (disarankan LTS) & **npm**
-- **yt-dlp** binary (sudah tersedia `yt-dlp.exe` di `backend-golang/` untuk Windows, atau sesuaikan `YTDLP_PATH` untuk OS lain)
+- **Node.js** versi `24+` & **npm**
+- **yt-dlp** & **ffmpeg** (untuk fitur downloader)
+- **LibreOffice** & **Python 3** (untuk fitur konversi dokumen, atau gunakan Docker)
 - **Docker** (opsional, untuk menjalankan backend via container)
 
 ---
@@ -95,14 +98,14 @@ git clone https://github.com/maddlabs-id/toolkits.git
 cd toolkits
 ```
 
-### 2. Jalankan Backend (`backend-golang`)
+### 2. Jalankan Backend (`backend-nodejs`)
 
 ```bash
-cd backend-golang
-go mod download
+cd backend-nodejs
+npm install
 cp .env.example .env
 # Sesuaikan isi .env (PORT, ALLOWED_ORIGINS, YTDLP_PATH, dll.)
-go run main.go
+npm run dev
 ```
 
 Backend akan berjalan di `http://localhost:8080`.
@@ -127,7 +130,7 @@ Frontend akan berjalan di `http://localhost:5173`.
 
 Untuk detail lengkap mengenai endpoint API, konfigurasi environment variables, struktur internal, dan build produksi, silakan baca dokumentasi masing-masing folder:
 
-- 📖 **[Dokumentasi Backend (`backend-golang/README.md`)](./backend-golang/README.md)**
+- 📖 **[Dokumentasi Backend (`backend-nodejs/README.md`)](./backend-nodejs/README.md)**
 - 📖 **[Dokumentasi Frontend (`frontend-reactjs/README.md`)](./frontend-reactjs/README.md)**
 
 ---

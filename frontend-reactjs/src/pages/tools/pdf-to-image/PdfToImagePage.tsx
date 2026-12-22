@@ -8,7 +8,7 @@ import { PdfToImageControlBar } from "./components/PdfToImageControlBar";
 import { usePdfToImage } from "./hooks/usePdfToImage";
 import { useUnsavedChangesWarning } from "@/shared/hooks/useUnsavedChangesWarning";
 
-export default function PdfToImage() {
+export default function PdfToImagePage() {
   const { state, actions } = usePdfToImage();
   const { file, format, pages, status, isZipping } = state;
 

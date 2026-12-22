@@ -1,18 +1,22 @@
-export class ConcurrencyLimiter {
-  private active = 0;
+export type ConcurrencyLimiter = {
+  tryAcquire: () => (() => void) | null;
+};
 
-  constructor(private readonly maxConcurrent: number) {}
+export function createConcurrencyLimiter(maxConcurrent: number): ConcurrencyLimiter {
+  let active = 0;
 
-  tryAcquire(): (() => void) | null {
-    if (this.active >= this.maxConcurrent) {
-      return null;
-    }
-    this.active += 1;
-    let released = false;
-    return () => {
-      if (released) return;
-      released = true;
-      this.active = Math.max(0, this.active - 1);
-    };
-  }
+  return {
+    tryAcquire: () => {
+      if (active >= maxConcurrent) {
+        return null;
+      }
+      active += 1;
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        active = Math.max(0, active - 1);
+      };
+    },
+  };
 }

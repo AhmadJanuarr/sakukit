@@ -2,6 +2,7 @@ import cors from "cors";
 import type { RequestHandler } from "express";
 import type { AppConfig } from "../config/config.js";
 
+//cors untuk mengatur akses dari origin tertentu
 export function createCorsMiddleware(cfg: AppConfig): RequestHandler {
   return cors({
     origin: (origin, callback) => {
@@ -13,7 +14,6 @@ export function createCorsMiddleware(cfg: AppConfig): RequestHandler {
         callback(null, true);
         return;
       }
-      // Tetap izinkan origin agar perilaku konsisten dengan backend-golang saat Origin header ada
       callback(null, origin);
     },
     methods: cfg.server.allowedMethods,

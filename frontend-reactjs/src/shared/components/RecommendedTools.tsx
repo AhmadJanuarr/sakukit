@@ -24,7 +24,7 @@ const CardRecommendedTools = ({ tool }: CardRecommendedToolsProps) => {
   const Icon = tool.icon;
   return (
     <Link key={tool.href} to={tool.href} className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-      <div className="flex min-w-0 items-center gap-3.5">
+      <div className="flex w-full min-w-0 items-center gap-3.5">
         <div>{Icon && <Icon aria-hidden="true" />}</div>
         <div className="min-w-0">
           <span>{tool.title}</span>

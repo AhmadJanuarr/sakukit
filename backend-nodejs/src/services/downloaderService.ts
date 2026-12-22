@@ -64,7 +64,7 @@ export function getYtdlpExecutable(): string {
 }
 
 export function buildYtdlpBaseArgs(platform: "youtube" | "tiktok" | "instagram" | "general"): string[] {
-  const args: string[] = [];
+  const args: string[] = ["--force-ipv4"];
   const proxy = process.env.YTDLP_PROXY?.trim();
   if (proxy) {
     args.push("--proxy", proxy);
@@ -74,6 +74,7 @@ export function buildYtdlpBaseArgs(platform: "youtube" | "tiktok" | "instagram" 
     const cookiePath = getCookiePath("youtube");
     if (cookiePath) args.push("--cookies", cookiePath);
     args.push("--js-runtimes", "deno");
+    args.push("--extractor-args", "youtube:player_client=android,mweb")
   } else if (platform === "instagram") {
     const cookiePath = getCookiePath("instagram");
     if (cookiePath) args.push("--cookies", cookiePath);
@@ -133,7 +134,6 @@ export async function processGetInfo(
     "-J",
     "--no-playlist",
     "--no-warnings",
-    "--force-ipv4",
     inputUrl,
   ];
 

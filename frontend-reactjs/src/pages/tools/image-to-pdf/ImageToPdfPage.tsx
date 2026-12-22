@@ -10,7 +10,7 @@ import { ImageToPdfControlBar } from "./components/ImageToPdfControlBar";
 import { useImageToPdf } from "./hooks/useImageToPdf";
 import { useUnsavedChangesWarning } from "@/shared/hooks/useUnsavedChangesWarning";
 
-export default function ImageToPdf() {
+export default function ImageToPdfPage() {
   const { state, actions } = useImageToPdf();
   const { items, pageSize, outputName, isProcessing } = state;
 

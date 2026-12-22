@@ -11,7 +11,7 @@ import { SignPdfActionBar } from "./components/SignPdfActionBar";
 import { SignPdfCard } from "./components/SignPdfCard";
 import { usePdfSign } from "./hooks/usePdfSign";
 
-export default function PdfSign() {
+export default function PdfSignPage() {
   const { state, actions } = usePdfSign();
   const {
     file,

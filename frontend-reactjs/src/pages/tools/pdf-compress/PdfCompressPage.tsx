@@ -12,7 +12,7 @@ import { SelectedPdfList } from "./components/SelectedPdfList";
 import { usePdfCompress } from "./hooks/usePdfCompress";
 import { compressPdfToTargetKb, type PdfColorMode } from "./utils/compress-pdf-to-target";
 
-export default function PdfCompress() {
+export default function PdfCompressPage() {
   const { state, actions } = usePdfCompress();
   const { files, isCompressing, resultsByKey } = state;
 

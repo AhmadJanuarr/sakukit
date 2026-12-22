@@ -10,7 +10,7 @@ import { useUnsavedChangesWarning } from "@/shared/hooks/useUnsavedChangesWarnin
 import { DownloadBlob } from "@/shared/utils/download-file";
 import { FormatBytes } from "@/shared/utils/format-bytes";
 
-export default function PdfSplit() {
+export default function PdfSplitPage() {
   const { state, actions } = usePdfSplit();
   const { file, preview, totalPages, config, plan, highlightedPages, outputName, isProcessing } = state;
 

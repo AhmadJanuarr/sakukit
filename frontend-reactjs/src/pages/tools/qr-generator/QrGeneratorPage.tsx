@@ -5,7 +5,7 @@ import { QrControls } from "./components/QrControls";
 import { QrPreviewPanel } from "./components/QrPreviewPanel";
 import { useQrGenerator } from "./hooks/useQrGenerator";
 
-export default function QrGenerator() {
+export default function QrGeneratorPage() {
   const { state, actions } = useQrGenerator();
   const hasText = Boolean(state.config.text.trim());
 

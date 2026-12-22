@@ -16,14 +16,9 @@ function replaceExt(originalName: string, targetExt: string): string {
   return `${base}${targetExt}`;
 }
 
-export class DocumentHandler {
-  constructor(
-    private readonly cfg: AppConfig,
-    private readonly limiter: ConcurrencyLimiter,
-  ) {}
-
-  officeToPdf = async (req: Request, res: Response): Promise<void> => {
-    const release = this.limiter.tryAcquire();
+export function createDocumentHandler(cfg: AppConfig, limiter: ConcurrencyLimiter) {
+  const wordToPdf = async (req: Request, res: Response): Promise<void> => {
+    const release = limiter.tryAcquire();
     if (!release) {
       if (req.file?.path) await fs.rm(req.file.path, { force: true }).catch(() => undefined);
       sendJson(res, 503, { status: 503, message: "Server sibuk, coba lagi sebentar" });
@@ -41,10 +36,10 @@ export class DocumentHandler {
       await validateOfficeFile(
         uploadedPath,
         req.file.originalname,
-        this.cfg.document.allowedOfficeExtensions,
+        cfg.document.allowedOfficeExtensions,
       );
 
-      const result = await convertOfficeToPdf(this.cfg, uploadedPath);
+      const result = await convertOfficeToPdf(cfg, uploadedPath);
       jobDir = result.jobDir;
       await fs.rm(uploadedPath, { force: true }).catch(() => undefined);
 
@@ -69,13 +64,13 @@ export class DocumentHandler {
     }
   };
 
-  private handlePdfToOffice = async (
+  const handlePdfToOffice = async (
     req: Request,
     res: Response,
     mode: PdfToOfficeMode,
     targetExt: string,
   ): Promise<void> => {
-    const release = this.limiter.tryAcquire();
+    const release = limiter.tryAcquire();
     if (!release) {
       if (req.file?.path) await fs.rm(req.file.path, { force: true }).catch(() => undefined);
       sendJson(res, 503, { status: 503, message: "Server sibuk, coba lagi sebentar" });
@@ -92,7 +87,7 @@ export class DocumentHandler {
 
       await validatePdfFile(uploadedPath, req.file.originalname);
 
-      const result = await convertPdfToOffice(this.cfg, uploadedPath, mode);
+      const result = await convertPdfToOffice(cfg, uploadedPath, mode);
       jobDir = result.jobDir;
       await fs.rm(uploadedPath, { force: true }).catch(() => undefined);
 
@@ -117,12 +112,19 @@ export class DocumentHandler {
     }
   };
 
-  pdfToWord = (req: Request, res: Response): Promise<void> =>
-    this.handlePdfToOffice(req, res, "pdf-to-word", ".docx");
+  const pdfToWord = (req: Request, res: Response): Promise<void> =>
+    handlePdfToOffice(req, res, "pdf-to-word", ".docx");
 
-  pdfToPowerpoint = (req: Request, res: Response): Promise<void> =>
-    this.handlePdfToOffice(req, res, "pdf-to-powerpoint", ".pptx");
+  const pdfToPowerpoint = (req: Request, res: Response): Promise<void> =>
+    handlePdfToOffice(req, res, "pdf-to-powerpoint", ".pptx");
 
-  pdfToExcel = (req: Request, res: Response): Promise<void> =>
-    this.handlePdfToOffice(req, res, "pdf-to-excel", ".xlsx");
+  const pdfToExcel = (req: Request, res: Response): Promise<void> =>
+    handlePdfToOffice(req, res, "pdf-to-excel", ".xlsx");
+
+  return {
+    wordToPdf,
+    pdfToWord,
+    pdfToPowerpoint,
+    pdfToExcel,
+  };
 }
