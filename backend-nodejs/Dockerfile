@@ -1,4 +1,4 @@
-FROM node:24-alpine AS builder
+FROM node:24-slim AS builder
 
 WORKDIR /app
 COPY package*.json ./
@@ -8,30 +8,27 @@ COPY tsconfig.json main.ts ./
 COPY src ./src
 RUN npm run build
 
-FROM node:24-alpine
+FROM node:24-slim
 
 WORKDIR /app
 
 # Install system dependencies:
-# - ffmpeg, curl, deno, aria2, yt-dlp (untuk downloader)
-# - libreoffice, font-noto (untuk konversi Office -> PDF)
-# - python3, py3-pip, gcc, musl-dev, python3-dev (untuk build & jalankan PDF -> Word/PPT/Excel)
-RUN apk update && \
-    apk add --no-cache \
+# - ffmpeg, curl, unzip, deno, aria2, yt-dlp (untuk downloader)
+# - libreoffice, fonts-noto (untuk konversi Office -> PDF)
+# - python3, python3-pip (untuk PDF -> Word/PPT/Excel)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      ca-certificates \
       ffmpeg \
       curl \
-      deno \
+      unzip \
       aria2 \
       libreoffice \
-      font-noto \
+      fonts-noto-core \
       python3 \
-      py3-pip \
-      python3-dev \
-      gcc \
-      musl-dev \
-      libffi-dev \
-      jpeg-dev \
-      zlib-dev && \
+      python3-pip && \
+    rm -rf /var/lib/apt/lists/* && \
+    curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh && \
     curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp && \
     chmod a+rx /usr/local/bin/yt-dlp
 
